@@ -1,0 +1,212 @@
+﻿@model QuanLyPhongMay.Models.BaoCaoSuCo
+
+@{
+    ViewBag.Title = "Chi tiết sự cố SC" + Model.MaSuCo.ToString("D3");
+    Layout = "~/Views/Shared/_LayoutAdmin.cshtml";
+    var quyen = Session["QuyenTruyCap"]?.ToString();
+}
+
+<div class="container-fluid mt-4">
+    <!-- 1. TIÊU ĐỀ TRANG & BREADCRUMB -->
+    <div class="mb-4">
+        <h2 class="fw-bold text-primary mb-1 text-uppercase">
+            <i class="fas fa-info-circle me-2"></i>Chi tiết phiếu sự cố
+        </h2>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb bg-transparent p-0 mb-0">
+                <li class="breadcrumb-item">
+                    <a href="@Url.Action("LichTuan", "TrangChu")" class="text-decoration-none text-dark">
+                        <i class="fas fa-home me-1"></i>Trang chủ
+                    </a>
+                </li>
+                <li class="breadcrumb-item">
+                    <a href="@Url.Action("Index")" class="text-decoration-none text-dark">Danh sách sự cố</a>
+                </li>
+                <li class="breadcrumb-item active text-muted" aria-current="page">SC@(Model.MaSuCo.ToString("D3"))</li>
+            </ol>
+        </nav>
+    </div>
+
+    <!-- 2. PANEL TIÊU ĐỀ XANH -->
+    <div class="custom-panel-header shadow-sm">
+        <div class="px-4 py-3 d-flex align-items-center justify-content-between">
+            <h6 class="text-white fw-bold mb-0 text-uppercase">
+                <i class="fas fa-file-alt me-2"></i>Thông tin phiếu ghi nhận sự cố
+            </h6>
+            <span class="badge bg-white text-primary px-3 py-2 fw-bold">
+                MÃ PHIẾU: SC@(Model.MaSuCo.ToString("D3"))
+            </span>
+        </div>
+    </div>
+
+    <!-- 3. NỘI DUNG CHI TIẾT -->
+    <div class="card shadow-sm border-0 mb-4" style="border-top-left-radius: 0; border-top-right-radius: 0; border-bottom-left-radius: 8px; border-bottom-right-radius: 8px;">
+        <div class="card-body p-4">
+
+            <!-- Hàng 1: Phòng máy & Loại sự cố -->
+            <div class="row g-4 mb-4">
+                <div class="col-md-6 border-end">
+                    <label class="form-label fw-bold small text-uppercase text-muted d-block mb-2">Phòng máy</label>
+                    <div class="d-flex align-items-center">
+                        <i class="fas fa-desktop fa-2x text-primary me-3"></i>
+                        <div>
+                            <h5 class="fw-bold mb-0">@Model.Phong.TenPhong</h5>
+                            <small class="text-muted">Vị trí thiết bị xảy ra lỗi</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 ps-md-4">
+                    <label class="form-label fw-bold small text-uppercase text-muted d-block mb-2">Phân loại lỗi</label>
+                    <div class="d-flex align-items-center">
+                        <i class="fas fa-tag fa-2x text-info me-3"></i>
+                        <div>
+                            <h5 class="fw-bold mb-0">@Model.LoaiSuCo</h5>
+                            <small class="text-muted">Nhóm sự cố kỹ thuật</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <hr />
+
+            <!-- Hàng 2: Người báo & Thời gian -->
+            <div class="row g-4 mb-4 mt-2">
+                <div class="col-md-6 border-end">
+                    <label class="form-label fw-bold small text-uppercase text-muted d-block mb-2">Giảng viên báo cáo</label>
+                    <div class="d-flex align-items-center">
+                        <i class="fas fa-user-tie fa-2x text-secondary me-3"></i>
+                        <h5 class="fw-bold mb-0">@Model.GiangVien.HoTen</h5>
+                    </div>
+                </div>
+                <div class="col-md-6 ps-md-4">
+                    <label class="form-label fw-bold small text-uppercase text-muted d-block mb-2">Thời gian gửi phiếu</label>
+                    <div class="d-flex align-items-center">
+                        <i class="fas fa-clock fa-2x text-warning me-3"></i>
+                        <h5 class="fw-bold mb-0">@Model.NgayBao.Value.ToString("dd/MM/yyyy HH:mm")</h5>
+                    </div>
+                </div>
+            </div>
+
+            <hr />
+
+            <!-- Hàng 3: Mức độ & Trạng thái -->
+            <div class="row g-4 mb-4 mt-2">
+                <div class="col-md-6 border-end">
+                    <label class="form-label fw-bold small text-uppercase text-muted d-block mb-2">Mức độ ảnh hưởng</label>
+                    @if (Model.MucDo == "Nghiêm trọng")
+                    {
+                        <div class="alert alert-danger d-inline-flex align-items-center mb-0 py-2 px-4 shadow-sm border-0">
+                            <i class="fas fa-exclamation-triangle me-2"></i> <strong>@Model.MucDo</strong>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="alert alert-success d-inline-flex align-items-center mb-0 py-2 px-4 shadow-sm border-0">
+                            <i class="fas fa-check-circle me-2"></i> <strong>@Model.MucDo</strong>
+                        </div>
+                    }
+                </div>
+                <div class="col-md-6 ps-md-4">
+                    <label class="form-label fw-bold small text-uppercase text-muted d-block mb-2">Trạng thái xử lý</label>
+                    @{
+                        string statusClass = "bg-warning text-dark";
+                        if (Model.TrangThai == "Đang sửa") { statusClass = "bg-primary text-white"; }
+                        else if (Model.TrangThai == "Đã khắc phục") { statusClass = "bg-success text-white shadow"; }
+                    }
+                    <div class="badge @statusClass py-3 px-4 fs-6 rounded-pill">
+                        <i class="fas @(Model.TrangThai == "Đã khắc phục" ? "fa-check-double" : "fa-history") me-2"></i>@Model.TrangThai
+                    </div>
+                </div>
+            </div>
+
+            <hr />
+
+            <!-- GHI CHÚ PHẢN HỒI (Admin nhập, GV xem) -->
+            <!-- PHẦN PHẢN HỒI CỦA ADMIN (Chỉ hiển thị văn bản, không cho gõ) -->
+            <div class="mt-4 mb-4">
+                <label class="form-label fw-bold small text-uppercase text-primary d-block mb-3">
+                    <i class="fas fa-comment-dots me-1"></i>Phản hồi từ Kỹ thuật viên (Admin)
+                </label>
+
+                @* Dùng thẻ div với màu sắc riêng biệt để hiển thị nội dung thay vì TextArea *@
+                <div class="p-4 rounded-3 border-start border-5 border-info bg-light-blue shadow-sm">
+                    @if (!string.IsNullOrEmpty(Model.GhiChuAdmin))
+                    {
+                        <p class="fs-5 text-dark mb-0 fw-semibold">
+                            <i class="fas fa-reply me-2 text-info"></i>@Model.GhiChuAdmin
+                        </p>
+                    }
+                    else
+                    {
+                        <p class="text-muted mb-0 italic">Chưa có phản hồi cụ thể về tình trạng xử lý.</p>
+                    }
+                </div>
+            </div>
+
+            <!-- Mô tả chi tiết từ Giảng viên -->
+            <div class="mt-4">
+                <label class="form-label fw-bold small text-uppercase text-muted d-block mb-3">Nội dung chi tiết lỗi từ Giảng viên</label>
+                <div class="p-4 rounded-3 border-start border-5 border-primary bg-light shadow-inner">
+                    <p class="fs-5 text-dark mb-0 italic" style="white-space: pre-line; line-height: 1.8; font-style: italic;">
+                        " @Model.MoTaChiTiet "
+                    </p>
+                </div>
+            </div>
+
+            <!-- NÚT ĐIỀU HƯỚNG -->
+            <div class="d-flex justify-content-end gap-2 mt-5 pt-4 border-top">
+                <a href="@Url.Action("Index")" class="btn btn-light border px-4 shadow-sm fw-bold">
+                    <i class="fas fa-chevron-left me-2"></i> QUAY LẠI DANH SÁCH
+                </a>
+
+                @{
+                    var maGV_HienTai = Session["MaGiangVien"]?.ToString();
+                }
+
+                @if (quyen == "1" || (quyen != "1" && Model.MaGiangVien == maGV_HienTai && Model.TrangThai == "Chờ xử lý"))
+                {
+                    <a href="@Url.Action("Edit", new { id = Model.MaSuCo })" class="btn btn-primary px-5 shadow-sm fw-bold">
+                        <i class="fas fa-edit me-2"></i> @(quyen == "1" ? "CẬP NHẬT XỬ LÝ" : "CHỈNH SỬA BÁO CÁO")
+                    </a>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .custom-panel-header {
+        background-color: #007bff;
+        border-top-left-radius: 8px;
+        border-top-right-radius: 8px;
+    }
+
+    .bg-light-blue {
+        background-color: #ebf8ff;
+        border: 1px solid #bee3f8;
+    }
+
+    .form-label {
+        letter-spacing: 0.5px;
+    }
+
+    .shadow-inner {
+        box-shadow: inset 0 2px 4px rgba(0,0,0,0.03);
+    }
+
+    .breadcrumb-item + .breadcrumb-item::before {
+        content: "/";
+    }
+
+    .btn-primary {
+        background-color: #007bff;
+        border: none;
+        transition: 0.3s;
+    }
+
+        .btn-primary:hover {
+            background-color: #0056b3;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(0, 123, 255, 0.3) !important;
+        }
+</style>

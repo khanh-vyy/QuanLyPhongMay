@@ -1,0 +1,77 @@
+﻿@model QuanLyPhongMay.Models.GiangVien
+
+@{
+    ViewBag.Title = "Cập nhật giảng viên";
+    Layout = "~/Views/Shared/_LayoutAdmin.cshtml";
+}
+
+<div class="container mt-4">
+    <h2 class="text-primary fw-bold">
+        <i class="fas fa-users-cog me-2"></i> QUẢN LÝ GIẢNG VIÊN
+    </h2>
+
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="/">Trang chủ</a></li>
+            <li class="breadcrumb-item"><a href="@Url.Action("Index")">Danh sách giảng viên</a></li>
+            <li class="breadcrumb-item active">Cập nhật</li>
+        </ol>
+    </nav>
+
+    <div class="card shadow-sm border-0 mx-auto" style="max-width: 800px;">
+        <div class="card-header bg-primary text-white fw-bold">
+            <i class="fas fa-edit me-2"></i> CẬP NHẬT THÔNG TIN: @Model.MaGiangVien
+        </div>
+        <div class="card-body p-4">
+            @using (Html.BeginForm())
+            {
+                @Html.AntiForgeryToken()
+                @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+
+                <div class="row g-4">
+                    @* Mã Giảng Viên - KHÔNG CHO SỬA *@
+                    <div class="col-md-4 text-end fw-bold pt-2">Mã Giảng Viên</div>
+                    <div class="col-md-8">
+                        <div class="input-group">
+                            <span class="input-group-text bg-white"><i class="fas fa-key text-muted"></i></span>
+                            @Html.TextBoxFor(model => model.MaGiangVien, new { @class = "form-control bg-light fw-bold", @readonly = "readonly" })
+                        </div>
+                        <small class="text-muted fst-italic">i Mã giảng viên là khóa chính, không được phép chỉnh sửa.</small>
+                    </div>
+
+                    @* Họ và Tên *@
+                    <div class="col-md-4 text-end fw-bold pt-2">Họ và Tên</div>
+                    <div class="col-md-8">
+                        @Html.EditorFor(model => model.HoTen, new { htmlAttributes = new { @class = "form-control", placeholder = "Nhập họ tên mới" } })
+                        @Html.ValidationMessageFor(model => model.HoTen, "", new { @class = "text-danger small" })
+                    </div>
+
+                    @* Email *@
+                    <div class="col-md-4 text-end fw-bold pt-2">Email</div>
+                    <div class="col-md-8">
+                        @Html.EditorFor(model => model.Email, new { htmlAttributes = new { @class = "form-control", placeholder = "example@ntu.edu.vn" } })
+                        @Html.ValidationMessageFor(model => model.Email, "", new { @class = "text-danger small" })
+                    </div>
+
+                    @* Số điện thoại *@
+                    <div class="col-md-4 text-end fw-bold pt-2">Số điện thoại</div>
+                    <div class="col-md-8">
+                        @Html.EditorFor(model => model.SDT, new { htmlAttributes = new { @class = "form-control", placeholder = "Nhập số điện thoại" } })
+                        @Html.ValidationMessageFor(model => model.SDT, "", new { @class = "text-danger small" })
+                    </div>
+                </div>
+
+                <hr class="mt-4">
+
+                <div class="d-flex justify-content-end gap-2">
+                    <a href="@Url.Action("Index")" class="btn btn-secondary px-4 shadow-sm">
+                        <i class="fas fa-times me-1"></i> Hủy bỏ
+                    </a>
+                    <button type="submit" class="btn btn-primary px-4 fw-bold shadow-sm">
+                        <i class="fas fa-save me-1"></i> LƯU THAY ĐỔI
+                    </button>
+                </div>
+            }
+        </div>
+    </div>
+</div>

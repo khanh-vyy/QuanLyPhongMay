@@ -1,0 +1,31 @@
+﻿@model QuanLyPhongMay.Models.TaiKhoan
+@{
+    ViewBag.Title = "Đăng nhập";
+    Layout = "~/Views/Shared/_LayoutLogin.cshtml";
+}
+
+<div class="main-container">
+    <div class="login-card">
+        <div class="login-header">
+            <img src="https://cdn-icons-png.flaticon.com/512/295/295128.png" />
+        </div>
+
+        <div class="login-body">
+            @using (Html.BeginForm("Login", "TaiKhoan", FormMethod.Post))
+            {
+                <input type="text" name="TenDangNhap" class="form-input" placeholder="Mã số cán bộ" required />
+                <input type="password" name="MatKhau" class="form-input" placeholder="Mật khẩu" required />
+
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <a href="@Url.Action("QuenMatKhau", "TaiKhoan")">Quên mật khẩu</a>
+                    <button type="submit" class="btn-login">Đăng nhập</button>
+                </div>
+
+                if (ViewBag.Error != null)
+                {
+                    <p style="color:red; margin-top:10px">@ViewBag.Error</p>
+                }
+            }
+        </div>
+    </div>
+</div>

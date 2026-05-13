@@ -1,0 +1,110 @@
+﻿@model QuanLyPhongMay.Models.Phong
+
+@{
+    ViewBag.Title = "Chi tiết phòng máy";
+    Layout = "~/Views/Shared/_LayoutAdmin.cshtml";
+}
+
+<div class="container-fluid px-4">
+    <div class="mt-4 mb-4">
+        <h2 class="text-uppercase fw-bold text-primary mb-1">
+            <i class="fas fa-server me-2"></i> QUẢN LÝ PHÒNG MÁY
+        </h2>
+        <nav style="--bs-breadcrumb-divider: '>';" aria-label="breadcrumb">
+            <ol class="breadcrumb mb-0">
+                <li class="breadcrumb-item">
+                    <a href="@Url.Action("Index", "Admin")" class="text-decoration-none text-secondary">
+                        <i class="fas fa-home small"></i> Trang chủ
+                    </a>
+                </li>
+                <li class="breadcrumb-item">
+                    <a href="@Url.Action("Index", "CauHinhPhong")" class="text-decoration-none text-secondary">
+                        Cấu hình phòng
+                    </a>
+                </li>
+                <li class="breadcrumb-item active text-dark fw-bold" aria-current="page">
+                    Chi tiết
+                </li>
+            </ol>
+        </nav>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card border shadow-sm rounded-1">
+
+                <div class="card-header bg-primary text-white py-2">
+                    <div class="fw-bold fs-5 text-uppercase">
+                        <i class="fas fa-info-circle me-2"></i> THÔNG TIN CHI TIẾT: @Model.MaPhong
+                    </div>
+                </div>
+
+                <div class="card-body p-4">
+
+                    <div class="row mb-3 border-bottom pb-2">
+                        <div class="col-md-4 fw-bold text-secondary text-end">
+                            @Html.DisplayNameFor(model => model.MaPhong):
+                        </div>
+                        <div class="col-md-8 fw-bold text-primary fs-5">
+                            @Html.DisplayFor(model => model.MaPhong)
+                        </div>
+                    </div>
+
+                    <div class="row mb-3 border-bottom pb-2">
+                        <div class="col-md-4 fw-bold text-secondary text-end">
+                            @Html.DisplayNameFor(model => model.TenPhong):
+                        </div>
+                        <div class="col-md-8 text-dark">
+                            @Html.DisplayFor(model => model.TenPhong)
+                        </div>
+                    </div>
+
+                    <div class="row mb-3 border-bottom pb-2">
+                        <div class="col-md-4 fw-bold text-secondary text-end">
+                            @Html.DisplayNameFor(model => model.TinhTrang):
+                        </div>
+                        <div class="col-md-8">
+                            @if (Model.TinhTrang == "Trống" || Model.TinhTrang == "Sẵn sàng")
+                            {
+                                <span class="badge bg-success rounded-1 fw-normal px-3 py-2">
+                                    <i class="fas fa-check me-1"></i> @Model.TinhTrang
+                                </span>
+                            }
+                            else if (Model.TinhTrang == "Bảo trì")
+                            {
+                                <span class="badge bg-warning text-dark rounded-1 fw-normal px-3 py-2">
+                                    <i class="fas fa-wrench me-1"></i> @Model.TinhTrang
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-danger rounded-1 fw-normal px-3 py-2">
+                                    <i class="fas fa-ban me-1"></i> @Model.TinhTrang
+                                </span>
+                            }
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-4 fw-bold text-secondary text-end">
+                            @Html.DisplayNameFor(model => model.SoMay):
+                        </div>
+                        <div class="col-md-8 fw-bold">
+                            @Html.DisplayFor(model => model.SoMay) <span class="fw-normal text-muted">máy</span>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
+                        <a href="@Url.Action("Index")" class="btn btn-secondary rounded-1 px-4">
+                            <i class="fas fa-reply me-1"></i> Quay lại
+                        </a>
+
+                        <a href="@Url.Action("Edit", new { id = Model.MaPhong })" class="btn btn-primary rounded-1 px-4 fw-bold shadow-sm">
+                            <i class="fas fa-edit me-1"></i> Cập nhật thông tin
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

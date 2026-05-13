@@ -1,0 +1,301 @@
+﻿@using PagedList.Mvc;
+@using PagedList;
+@model IPagedList<QuanLyPhongMay.Models.BaoCaoSuCo>
+
+@{
+    ViewBag.Title = "Danh sách sự cố";
+    Layout = "~/Views/Shared/_LayoutAdmin.cshtml";
+    var quyen = Session["QuyenTruyCap"]?.ToString();
+    var selectedStatus = Request.QueryString["status"];
+}
+
+<div class="container-fluid mt-4">
+    <!-- 1. TIÊU ĐỀ TRANG & BREADCRUMB -->
+    <div class="mb-4">
+        <h2 class="fw-bold text-primary mb-1 text-uppercase">
+            <i class="fas fa-user-cog me-2"></i>
+            @(quyen == "1" ? "Quản lý sự cố" : "Báo cáo sự cố")
+        </h2>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb bg-transparent p-0">
+                <li class="breadcrumb-item">
+                    <a href="@Url.Action("LichTuan", "TrangChu")" class="text-decoration-none text-dark">
+                        <i class="fas fa-home me-1"></i>Trang chủ
+                    </a>
+                </li>
+                <li class="breadcrumb-item active text-muted" aria-current="page">Danh sách sự cố</li>
+            </ol>
+        </nav>
+    </div>
+
+    <!-- BỘ LỌC TRẠNG THÁI DẠNG DROPDOWN -->
+    <div class="mb-3 d-flex justify-content-end">
+        <div class="input-group shadow-sm" style="width: 300px;">
+            <span class="input-group-text bg-white border-primary text-primary">
+                <i class="fas fa-filter"></i>
+            </span>
+            <select class="form-select border-primary fw-bold" id="filterStatus" onchange="filterData()">
+                <option value="" @(string.IsNullOrEmpty(selectedStatus) ? "selected" : "")>-- Tất cả trạng thái --</option>
+                <option value="Chờ xử lý" @(selectedStatus == "Chờ xử lý" ? "selected" : "")>Chờ xử lý</option>
+                <option value="Đang sửa" @(selectedStatus == "Đang sửa" ? "selected" : "")>Đang sửa</option>
+                <option value="Đã khắc phục" @(selectedStatus == "Đã khắc phục" ? "selected" : "")>Đã khắc phục</option>
+                <option value="Đã hủy" @(selectedStatus == "Đã hủy" ? "selected" : "")>Đã hủy</option>
+            </select>
+        </div>
+    </div>
+
+    <!-- 2. THANH TIÊU ĐỀ XANH -->
+    <div class="custom-panel-header shadow-sm">
+        <div class="d-flex align-items-center justify-content-between px-4 py-2">
+            <h6 class="text-white fw-bold mb-0 text-uppercase">
+                <i class="fas fa-list me-2"></i>
+                @(quyen == "1" ? "Danh sách quản lý sự cố" : "Lịch sử báo cáo của bạn")
+            </h6>
+
+            @if (quyen != "1")
+            {
+                <a href="@Url.Action("Create")" class="btn-add-new-white">
+                    <i class="fas fa-plus-circle me-1 text-primary"></i> THÊM MỚI
+                </a>
+            }
+        </div>
+    </div>
+
+    <!-- 3. BẢNG DỮ LIỆU -->
+    <div class="card shadow-sm border-0 overflow-hidden" style="border-top-left-radius: 0; border-top-right-radius: 0; border-bottom-left-radius: 8px; border-bottom-right-radius: 8px;">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0 border">
+                    <thead class="table-light-custom">
+                        <tr>
+                            <th class="text-center">Mã SC</th>
+                            <th>Phòng</th>
+                            <th>Loại sự cố</th>
+                            <th>Mô tả</th>
+                            <th class="text-center">Mức độ</th>
+                            <th>Ngày báo</th>
+                            <th class="text-center">Trạng thái</th>
+                            @if (quyen == "1")
+                            {
+                                <th>Giảng viên</th>
+                            }
+                            <th class="text-center">Chức năng</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td class="text-center fw-bold text-primary">SC@(item.MaSuCo.ToString("D3"))</td>
+                                <td><span class="badge bg-info text-dark">@item.Phong.TenPhong</span></td>
+                                <td class="fw-bold">@item.LoaiSuCo</td>
+                                <td style="max-width: 250px;" class="text-truncate" title="@item.MoTaChiTiet">@item.MoTaChiTiet</td>
+
+                                <td class="text-center">
+                                    @if (item.MucDo == "Nghiêm trọng")
+                                    {
+                                        <span class="text-danger fw-bold"><i class="fas fa-exclamation-triangle me-1"></i>@item.MucDo</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-success fw-bold"><i class="fas fa-check-circle me-1"></i>@item.MucDo</span>
+                                    }
+                                </td>
+
+                                <td>
+                                    <div class="small fw-bold">@item.NgayBao.Value.ToString("dd/MM/yyyy")</div>
+                                    <div class="text-muted small">@item.NgayBao.Value.ToString("HH:mm")</div>
+                                </td>
+                                <td class="text-center">
+                                    @{
+                                        string statusClass = "bg-warning text-dark";
+                                        if (item.TrangThai == "Đang sửa") { statusClass = "bg-primary text-white"; }
+                                        else if (item.TrangThai == "Đã khắc phục") { statusClass = "bg-success text-white"; }
+                                        else if (item.TrangThai == "Đã hủy") { statusClass = "bg-danger text-white"; }
+                                    }
+                                    <span class="badge @statusClass px-3 py-2 rounded-pill" style="min-width: 100px;">
+                                        @item.TrangThai
+                                    </span>
+                                </td>
+                                @if (quyen == "1")
+                                {
+                                    <td class="fw-semibold">@item.GiangVien.HoTen</td>
+                                }
+                            <td class="text-center">
+                                <div class="action-btn-group">
+                                    <a href="@Url.Action("Details", new { id = item.MaSuCo })" class="btn-action btn-details" title="Chi tiết">
+                                        <i class="fas fa-info-circle"></i>
+                                    </a>
+
+                                    @if (quyen == "1")
+                                    {
+                                        @* CHỈ HIỆN NÚT CẬP NHẬT NẾU TRẠNG THÁI CHƯA PHẢI LÀ ĐÃ KHẮC PHỤC *@
+                                        if (item.TrangThai != "Đã khắc phục")
+                                        {
+                                            <a href="@Url.Action("Edit", new { id = item.MaSuCo })" class="btn-action btn-edit" title="Cập nhật">
+                                                <i class="fas fa-edit"></i>
+                                            </a>
+                                        }
+                                        else
+                                        {
+                                            @* Tùy chọn: Hiện một nút mờ hoặc icon khóa để báo hiệu không sửa được nữa *@
+                                            <span class="btn-action opacity-25" title="Đã hoàn thành" style="cursor: not-allowed; background-color: #f8f9fa;">
+                                                <i class="fas fa-check-double text-success"></i>
+                                            </span>
+                                        }
+                                    }
+
+                                    @* Chỉ giảng viên mới thấy nút hủy và chỉ khi trạng thái là Chờ xử lý *@
+                                    @if (quyen != "1" && item.TrangThai == "Chờ xử lý")
+                                    {
+                                        <a href="@Url.Action("Delete", new { id = item.MaSuCo })" class="btn-action btn-delete" title="Hủy phiếu">
+                                            <i class="fas fa-trash-alt"></i>
+                                        </a>
+                                    }
+                                </div>
+                            </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+
+                <div class="d-flex justify-content-center py-4 border-top custom-pagination">
+                    @Html.PagedListPager(Model, page => Url.Action("Index", new { page, status = selectedStatus }),
+                    new PagedListRenderOptions
+                    {
+                        UlElementClasses = new string[] { "pagination", "mb-0" },
+                        LiElementClasses = new string[] { "page-item" },
+                        DisplayLinkToFirstPage = PagedListDisplayMode.Never,
+                        DisplayLinkToLastPage = PagedListDisplayMode.Never,
+                        DisplayLinkToPreviousPage = PagedListDisplayMode.Never,
+                        DisplayLinkToNextPage = PagedListDisplayMode.Never,
+                        DisplayPageCountAndCurrentLocation = false,
+                    })
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function filterData() {
+        var status = document.getElementById("filterStatus").value;
+        var url = '@Url.Action("Index", "BaoCaoSuCo")';
+        if (status) {
+            window.location.href = url + "?status=" + encodeURIComponent(status);
+        } else {
+            window.location.href = url;
+        }
+    }
+</script>
+
+<style>
+    .custom-panel-header {
+        background-color: #007bff;
+        border-top-left-radius: 8px;
+        border-top-right-radius: 8px;
+    }
+
+    .btn-add-new-white {
+        background-color: #ffffff;
+        color: #000000 !important;
+        padding: 5px 12px;
+        border-radius: 4px;
+        font-weight: 700;
+        font-size: 12px;
+        text-decoration: none;
+        transition: all 0.2s;
+        display: inline-flex;
+        align-items: center;
+        border: 1px solid #ddd;
+    }
+
+        .btn-add-new-white:hover {
+            background-color: #f8f9fa;
+            transform: scale(1.03);
+        }
+
+    .table-light-custom th {
+        background-color: #f8f9fa;
+        color: #333;
+        font-weight: 700;
+        font-size: 13px;
+        padding: 12px !important;
+        border-bottom: 1px solid #dee2e6 !important;
+    }
+
+    .table tbody td {
+        vertical-align: middle !important;
+        padding: 12px 10px;
+        border-bottom: 1px solid #eee;
+    }
+
+    .action-btn-group {
+        display: flex;
+        justify-content: center;
+        gap: 8px;
+    }
+
+    .btn-action {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 32px;
+        height: 32px;
+        border: 1px solid #dee2e6;
+        border-radius: 4px;
+        background-color: white;
+        transition: 0.2s;
+        text-decoration: none;
+    }
+
+    .btn-details i {
+        color: #6c757d;
+    }
+
+    .btn-edit i {
+        color: #007bff;
+    }
+
+    .btn-delete i {
+        color: #dc3545;
+    }
+
+    .input-group-text {
+        border-right: none;
+        border-radius: 8px 0 0 8px !important;
+    }
+
+    .form-select {
+        border-left: none;
+        border-radius: 0 8px 8px 0 !important;
+        cursor: pointer;
+        font-size: 14px;
+    }
+
+    .border-primary {
+        border-color: #007bff !important;
+    }
+
+    .custom-pagination .page-item a, .custom-pagination .page-item span {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 38px;
+        height: 38px;
+        border: 1px solid #dee2e6;
+        border-radius: 6px;
+        background-color: #ffffff;
+        color: #007bff;
+        font-weight: 500;
+        text-decoration: none;
+    }
+
+    .custom-pagination .page-item.active span {
+        border: none;
+        background-color: transparent;
+        color: #000000;
+        font-size: 1.2rem;
+        font-weight: 700;
+    }
+</style>

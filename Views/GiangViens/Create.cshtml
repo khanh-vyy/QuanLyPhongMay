@@ -1,0 +1,106 @@
+﻿@model QuanLyPhongMay.Models.GiangVien
+
+@{
+    ViewBag.Title = "Thêm mới giảng viên";
+    Layout = "~/Views/Shared/_LayoutAdmin.cshtml";
+}
+
+<div class="container mt-4">
+    <h2 class="text-primary fw-bold">
+        <i class="fas fa-users-cog me-2"></i> QUẢN LÝ GIẢNG VIÊN
+    </h2>
+
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><i class="fas fa-home"></i> <a href="/">Trang chủ</a></li>
+            <li class="breadcrumb-item"><a href="@Url.Action("Index")">Danh sách giảng viên</a></li>
+            <li class="breadcrumb-item active">Thêm mới</li>
+        </ol>
+    </nav>
+
+    <div class="card shadow-sm border-0 mx-auto" style="max-width: 800px;">
+        <div class="card-header bg-primary text-white fw-bold">
+            <i class="fas fa-plus-circle me-2"></i> NHẬP THÔNG TIN GIẢNG VIÊN MỚI
+        </div>
+        <div class="card-body p-4">
+            @using (Html.BeginForm())
+            {
+                @Html.AntiForgeryToken()
+
+                <div class="row g-4">
+                    @* Mã Giảng Viên *@
+                    <div class="col-md-4 text-end fw-bold pt-2">Mã Giảng Viên</div>
+                    <div class="col-md-8">
+                        @Html.TextBoxFor(model => model.MaGiangVien, new
+                        {
+                            @class = "form-control bg-light fw-bold text-primary",
+                            @readonly = "readonly",
+                            @Value = ViewBag.AutoMaGV
+                        })
+                    </div>
+
+                    @* Họ và Tên *@
+                    <div class="col-md-4 text-end fw-bold pt-2">Họ và Tên *</div>
+                    <div class="col-md-8">
+                        @Html.EditorFor(model => model.HoTen, new { htmlAttributes = new { @class = "form-control", placeholder = "Nhập họ tên đầy đủ", required = "required" } })
+                        @Html.ValidationMessageFor(model => model.HoTen, "", new { @class = "text-danger small" })
+                    </div>
+
+                    @* Giới tính - PHẦN MỚI THÊM *@
+                    <div class="col-md-4 text-end fw-bold pt-2">Giới tính</div>
+                    <div class="col-md-8">
+                        <div class="d-flex gap-4 mt-2">
+                            <div class="form-check">
+                                @Html.RadioButtonFor(model => model.GioiTinh, "Nam", new { @class = "form-check-input", @id = "genderMale", @checked = "checked" })
+                                <label class="form-check-label" for="genderMale">Nam</label>
+                            </div>
+                            <div class="form-check">
+                                @Html.RadioButtonFor(model => model.GioiTinh, "Nữ", new { @class = "form-check-input", @id = "genderFemale" })
+                                <label class="form-check-label" for="genderFemale">Nữ</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    @* Email *@
+                    <div class="col-md-4 text-end fw-bold pt-2">Email</div>
+                    <div class="col-md-8">
+                        @Html.EditorFor(model => model.Email, new { htmlAttributes = new { @class = "form-control", placeholder = "ví dụ: gv01@ntu.edu.vn" } })
+                    </div>
+
+                    @* Số điện thoại *@
+                    <div class="col-md-4 text-end fw-bold pt-2">Số điện thoại</div>
+                    <div class="col-md-8">
+                        @Html.EditorFor(model => model.SDT, new { htmlAttributes = new { @class = "form-control", placeholder = "Nhập số điện thoại liên lạc" } })
+                    </div>
+
+                    @* Ngành / Khoa *@
+                    <div class="col-md-4 text-end fw-bold pt-2 text-primary">Ngành / Khoa *</div>
+                    <div class="col-md-8">
+                        @Html.DropDownList("MaLop", (SelectList)ViewBag.MaLop, "-- Chọn Ngành / Khoa --", new { @class = "form-select border-primary", required = "required" })
+                        <small class="text-muted fst-italic">* Chọn ngành để hiển thị thông tin ở trang danh sách.</small>
+                    </div>
+
+                    @* Mật khẩu mặc định *@
+                    <div class="col-md-4 text-end fw-bold pt-2 text-success">Mật khẩu mặc định</div>
+                    <div class="col-md-8">
+                        <div class="input-group">
+                            <span class="input-group-text bg-white"><i class="fas fa-lock text-success"></i></span>
+                            <input type="text" class="form-control bg-light fw-bold text-success" value="123456" readonly />
+                        </div>
+                    </div>
+                </div>
+
+                <hr class="mt-4">
+
+                <div class="d-flex justify-content-end gap-2">
+                    <a href="@Url.Action("Index")" class="btn btn-secondary px-4 shadow-sm">
+                        <i class="fas fa-reply me-1"></i> QUAY LẠI
+                    </a>
+                    <button type="submit" class="btn btn-primary px-4 fw-bold shadow-sm">
+                        <i class="fas fa-save me-1"></i> LƯU THÔNG TIN
+                    </button>
+                </div>
+            }
+        </div>
+    </div>
+</div>

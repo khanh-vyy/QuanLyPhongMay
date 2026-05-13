@@ -1,0 +1,61 @@
+﻿@model QuanLyPhongMay.Models.TaiKhoan
+@{
+    ViewBag.Title = "Quên mật khẩu";
+    Layout = "~/Views/Shared/_LayoutLogin.cshtml";
+}
+
+<div class="main-container">
+    <div class="login-card">
+        <div class="login-header">
+            <img src="https://cdn-icons-png.flaticon.com/512/295/295128.png" />
+        </div>
+
+        <div class="login-body">
+            <h3 style="text-align:center; margin-bottom:20px;">QUÊN MẬT KHẨU</h3>
+
+            @using (Html.BeginForm("QuenMatKhau", "TaiKhoan", FormMethod.Post))
+            {
+                if (ViewBag.ShowReset == true)
+                {
+                    <p style="color: #28a745; text-align: center; font-size: 0.9em;">Xác thực thành công! Mời bạn đặt mật khẩu mới.</p>
+
+                    <input type="hidden" name="TenDangNhap" value="@ViewBag.TenDangNhap" />
+                    <input type="hidden" name="Email" value="@ViewBag.Email" />
+
+                    <input type="password" name="MatKhauMoi" class="form-input" placeholder="Mật khẩu mới" required />
+                    <input type="password" name="NhapLaiMatKhau" class="form-input" placeholder="Nhập lại mật khẩu" required />
+
+                    <button type="submit" class="btn-login" style="width: 100%; margin-top: 10px;">Xác nhận đổi mật khẩu</button>
+                }
+                else
+                {
+                    <input type="text" name="TenDangNhap" class="form-input" placeholder="Tên đăng nhập" required />
+                    <input type="email" name="Email" class="form-input" placeholder="Email đã đăng ký" required />
+
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-top: 15px;">
+                        <a href="@Url.Action("Login", "TaiKhoan")">Quay lại đăng nhập</a>
+                        <button type="submit" class="btn-login">Kiểm tra</button>
+                    </div>
+                }
+
+                if (ViewBag.Error != null)
+                {
+                    <p style="color:red; margin-top:10px; text-align:center;">@ViewBag.Error</p>
+                }
+
+                if (ViewBag.Success != null)
+                {
+                    <p style="color:green; margin-top:10px; text-align:center; font-weight: bold;">
+                        <i class="fas fa-check-circle"></i> @ViewBag.Success
+                    </p>
+                    <div style="text-align:center; margin-top:15px;">
+                        <a href="@Url.Action("Login", "TaiKhoan")" class="btn-login"
+                           style="text-decoration:none; display: inline-block; color: white !important;">
+                            Đăng nhập ngay
+                        </a>
+                    </div>
+                }
+            }
+        </div>
+    </div>
+</div>

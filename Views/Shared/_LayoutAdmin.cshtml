@@ -1,0 +1,380 @@
+﻿@{
+    string tenGV = Session["TenGiangVien"]?.ToString() ?? "Giảng viên";
+    string avatarUrl = "~/Images/gv.png";
+}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lịch Phòng Máy - ĐH Nha Trang</title>
+
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet"
+          integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH"
+          crossorigin="anonymous">
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <!-- Roboto Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+
+    <!-- Custom CSS -->
+    <link href="/Content/main.css" rel="stylesheet" />
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+</head>
+<body>
+    <header class="header-main">
+        <div class="container">
+            <div class="header-top d-flex align-items-center justify-content-between flex-wrap gap-3">
+
+                <div class="d-flex align-items-center">
+                    <a href="@Url.Action("LichTuan", "TrangChu")" class="d-flex align-items-center text-decoration-none text-dark">
+                        <img src="/Images/logo-ntu.jpg" alt="Logo ĐH Nha Trang" class="logo me-3">
+                        <div class="header-title">
+                            <h1 class="mb-0">LỊCH PHÒNG MÁY</h1>
+                            <p class="mb-0">TRƯỜNG ĐẠI HỌC NHA TRANG</p>
+                        </div>
+                    </a>
+                </div>
+
+                <div class="user-info d-flex align-items-center">
+
+                    <div class="dropdown me-3 shadow-sm">
+                        <a href="#" class="position-relative p-2 text-decoration-none" id="btnThongBao" data-bs-toggle="dropdown" style="color: #555;">
+                            <i class="fas fa-bell fs-4"></i>
+                            @* Số thông báo màu đỏ (Badge) *@
+                            <span id="badge-thong-bao" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="display:none; font-size: 0.65rem; border: 2px solid white;">
+                                0
+                            </span>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end border-0 shadow-lg mt-2 py-0" id="list-thong-bao" style="width: 320px; max-height: 400px; overflow-y: auto; border-radius: 12px;">
+                            <li class="p-3 border-bottom bg-light rounded-top">
+                                <h6 class="mb-0 fw-bold text-primary"><i class="fas fa-bell me-2"></i>Thông báo mới nhất</h6>
+                            </li>
+
+                            <li id="notification-items">
+                                @* Danh sách thông báo sẽ đổ vào đây *@
+                            </li>
+
+                            <li id="no-msg" class="p-4 text-center text-muted small">
+                                <i class="fas fa-check-circle d-block fs-2 mb-2 text-light"></i>
+                                Bạn không có thông báo mới nào
+                            </li>
+                        </ul>
+                    </div>
+
+                    <a href="javascript:void(0)" id="btnUserAccount" class="d-flex align-items-center text-decoration-none text-dark me-3" style="cursor: pointer;">
+                        <img src="@Url.Content("~/Images/gv.png")" class="rounded-circle border me-2" alt="Avatar" width="40" height="40">
+                        <span class="fw-bold">@tenGV</span>
+
+                        @if (Session["QuyenTruyCap"]?.ToString() == "1")
+                        {
+                            <span class="badge bg-danger ms-2" style="font-size: 0.7rem;">Admin</span>
+                        }
+                        else if (Session["QuyenTruyCap"]?.ToString() == "0")
+                        {
+                            <span class="badge bg-success ms-2" style="font-size: 0.7rem;">Giảng viên</span>
+                        }
+                    </a>
+
+                    <div class="user-links small border-start ps-3">
+                        <a href="@Url.Action("QuenMatKhau", "TaiKhoan")" class="text-decoration-none px-2">Đổi mật khẩu</a>
+                        <span class="text-muted">|</span>
+                        <a href="@Url.Action("Logout", "TaiKhoan")" class="text-decoration-none px-2 text-danger">Đăng xuất</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="header-menu-full">
+            <div class="container">
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+                    <ul class="navbar-nav d-flex flex-row flex-wrap gap-2 mb-0">
+                        <li class="nav-item">
+                            <a class="nav-link @(ViewContext.RouteData.Values["action"]?.ToString() == "LichTuan" ? "active" : "")"
+                               href="@Url.Action("LichTuan", "TrangChu")">
+                                <i class="fas fa-home me-1"></i> LỊCH TUẦN
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link @(ViewContext.RouteData.Values["action"]?.ToString() == "LichPhong" ? "active" : "")"
+                               href="@Url.Action("LichPhong", "TrangChu")">
+                                LỊCH PHÒNG
+                            </a>
+                        </li>
+                        @if (Session["QuyenTruyCap"]?.ToString() == "1")
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "CauHinhPhong" ? "active" : "")"
+                                   href="@Url.Action("Index", "CauHinhPhong")">
+                                    CẤU HÌNH PHÒNG MÁY
+                                </a>
+                            </li>
+
+                            <li class="nav-item">
+                                <a class="nav-link text-danger fw-bold @(ViewContext.RouteData.Values["action"]?.ToString() == "DuyetDangKy" ? "active" : "")"
+                                   href="@Url.Action("DuyetDangKy", "PhieuDangKy")">
+                                    DUYỆT ĐĂNG KÝ
+                                </a>
+                            </li>
+
+
+                        }
+                        <li class="nav-item">
+                            <a class="nav-link @(ViewContext.RouteData.Values["action"]?.ToString() == "DanhSachDangKy" ? "active" : "")"
+                               href="@Url.Action("DanhSachDangKy", "PhieuDangKy", new { maGiangVien = Session["MaGiangVien"] })">
+                                DANH SÁCH
+                            </a>
+                        </li>
+
+                     
+                        <li class="nav-item">
+                            <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "BaoCaoSuCo" ? "active" : "")"
+                               href="@Url.Action("Index", "BaoCaoSuCo")">
+                                @if (Session["QuyenTruyCap"]?.ToString() == "1")
+                                {
+                                    <span> QUẢN LÝ SỰ CỐ</span>
+                                }
+                                else
+                                {
+                                    <span> BÁO CÁO SỰ CỐ</span>
+                                }
+                            </a>
+                        </li>
+
+                        @if (Session["QuyenTruyCap"]?.ToString() == "1")
+                        {
+
+                            <li class="nav-item">
+                                <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "GiangViens" ? "active" : "")"
+                                   href="@Url.Action("Index", "GiangViens")">
+                                    QUẢN LÝ GIẢNG VIÊN
+                                </a>
+                            </li>
+
+                            <li class="nav-item">
+                                <a class="nav-link @(ViewContext.RouteData.Values["action"]?.ToString() == "ThongKeBieuDo" ? "active" : "")"
+                                   href="@Url.Action("BaoCaoHieuSuat", "PhieuDangKy")">
+                                    THỐNG KÊ
+                                </a>
+                            </li>
+                        }
+
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main class="container my-5 flex-grow-1">
+        @RenderBody()
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="ntu-footer">
+        <div class="ntu-footer-container">
+            <div class="footer-left">
+                <strong>TRƯỜNG ĐẠI HỌC NHA TRANG</strong><br />
+                Điện thoại: (058) 3.831.149 &nbsp; Fax: (058) 3.831.147<br />
+                Website: <a href="http://ntu.edu.vn" target="_blank">http://ntu.edu.vn</a>
+            </div>
+            <div class="footer-right">
+                <strong>PHÒNG TỔ CHỨC NHÂN SỰ</strong><br />
+                Điện thoại: (058) 3.831.149<br />
+                Email: <a href="mailto:tochuc@ntu.edu.vn">tochuc@ntu.edu.vn</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+            integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
+            crossorigin="anonymous"></script>
+
+    <div class="modal fade" id="modalProfile" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow-lg" style="border-radius: 15px;">
+                <div class="modal-header bg-primary text-white">
+                    <h5 class="modal-title"><i class="fas fa-user-edit me-2"></i>Thông tin cá nhân</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <form id="formUpdateProfile">
+                    <div class="modal-body p-4">
+                        <div class="text-center mb-4">
+                            <img src="@Url.Content("~/Images/gv.png")" class="rounded-circle border p-1" width="100" height="100">
+                            <h4 class="mt-2 mb-0">@tenGV</h4>
+                            <small class="text-muted">Mã giảng viên: @Session["MaGiangVien"]</small>
+                        </div>
+                        <div class="row g-3">
+                            <div class="col-12">
+                                <label class="form-label fw-bold">Họ và tên</label>
+                                <input type="text" name="HoTen" id="profileHoTen" class="form-control" required>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label fw-bold">Số điện thoại</label>
+                                <input type="text" name="SDT" id="profileSDT" class="form-control" required>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label fw-bold">Email</label>
+                                <input type="email" name="Email" id="profileEmail" class="form-control" required>
+                            </div>
+                            <div class="col-12" id="divKhoa">
+                                <label class="form-label fw-bold">Khoa / Ngành</label>
+                                <input type="text" id="profileKhoa" class="form-control bg-light" readonly>
+                            </div>
+
+                            <div class="col-12 d-none" id="divChucVu">
+                                <label class="form-label fw-bold"><i class="fas fa-user-shield me-2 text-danger"></i>Quyền hạn</label>
+                                <input type="text" class="form-control bg-light" value="Quản trị hệ thống (Admin)" readonly>
+                            </div>
+
+
+                        </div>
+                    </div>
+                    <div class="modal-footer bg-light">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+                        <button type="submit" class="btn btn-primary"><i class="fas fa-save me-1"></i> Lưu thay đổi</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+
+    <script>
+        $(document).ready(function () {
+
+            loadNotifications(); // Chạy ngay khi vừa mở trang
+            setInterval(loadNotifications, 30000);
+
+    function loadNotifications() {
+    $.getJSON('@Url.Action("LayThongBaoChuaDoc", "TaiKhoan")', function(res) {
+        if (res.count > 0) {
+            $('#badge-thong-bao').text(res.count).show();
+            $('#no-msg').hide();
+
+            let html = "";
+            res.items.forEach(function(item) {
+    let icon = item.LoaiThongBao === "SuCo" ? "fa-tools text-danger" : "fa-calendar-check text-success";
+    let urlLienKet = "";
+
+    if (item.LoaiThongBao === "SuCo") {
+        urlLienKet = '@Url.Action("Details", "BaoCaoSuCo")' + '/' + item.LinkLienKet;
+    } else {
+    var quyen = '@Session["QuyenTruyCap"]';
+    if (quyen === "1") {
+        urlLienKet = '@Url.Action("DuyetDangKy", "PhieuDangKy")' + '#' + item.LinkLienKet;
+    } else {
+        urlLienKet = '@Url.Action("DanhSachDangKy", "PhieuDangKy")';
+    }
+}
+
+    // Quan trọng: Bọc nội dung trong thẻ <li> để không bị lỗi cấu trúc
+    html += `<li><a class="dropdown-item p-3 border-bottom notification-item" href="${urlLienKet}">
+                <div class="d-flex align-items-start">
+                    <i class="fas ${icon} mt-1 me-3"></i>
+                    <div>
+                        <div class="small text-dark fw-bold" style="white-space: normal;">${item.NoiDung}</div>
+                        <div class="text-muted mt-1" style="font-size: 0.7rem;">${item.Ngay}</div>
+                    </div>
+                </div>
+             </a></li>`;
+});
+            $('#notification-items').html(html);
+        } else {
+            $('#badge-thong-bao').hide();
+            $('#notification-items').html('');
+            $('#no-msg').show();
+        }
+    });
+            }
+
+            // Sự kiện khi người dùng nhấn vào biểu tượng chuông
+$('#btnThongBao').on('click', function() {
+    // Nếu đang có số đỏ hiện lên
+    if ($('#badge-thong-bao').is(':visible')) {
+        // 1. Gọi API để đánh dấu "Đã xem" trong Database
+        $.post('@Url.Action("DanhDauDaXem", "TaiKhoan")', function(res) {
+            if (res.success) {
+                // 2. Ẩn số đỏ ngay lập tức bằng hiệu ứng biến mất dần
+                $('#badge-thong-bao').fadeOut();
+                console.log("Đã cập nhật trạng thái đã xem thành công.");
+            }
+        });
+    }
+});
+
+    // 1. Sự kiện khi nhấn vào Avatar hoặc Tên
+    $('#btnUserAccount').on('click', function(e) {
+        e.preventDefault();
+        XemThongTinCaNhan();
+    });
+
+
+
+    // 2. Sự kiện khi nhấn nút "Lưu thay đổi"
+    $('#formUpdateProfile').on('submit', function (e) {
+        e.preventDefault();
+        var formData = $(this).serialize(); // Lấy toàn bộ dữ liệu trong form
+
+        $.post('@Url.Action("UpdateProfile", "TaiKhoan")', formData, function (res) {
+            if (res.success) {
+                alert(res.message);
+                location.reload(); // Tải lại trang để cập nhật tên mới trên Header
+            } else {
+                alert(res.message || "Có lỗi xảy ra khi cập nhật!");
+            }
+        });
+    });
+});
+
+function XemThongTinCaNhan() {
+    // Thêm .trim() để chắc chắn không bị dính khoảng trắng
+    var quyen = '@Session["QuyenTruyCap"]'.trim();
+
+    $.ajax({
+        url: '@Url.Action("GetProfile", "TaiKhoan")',
+        type: 'GET',
+        cache: false, // Thêm cái này để tránh trình duyệt lấy dữ liệu cũ
+        success: function (res) {
+            if (res.success) {
+                $('#profileHoTen').val(res.HoTen);
+                $('#profileSDT').val(res.SDT);
+                $('#profileEmail').val(res.Email);
+
+                // Dùng == thay vì === để so sánh linh hoạt hơn nếu cần
+                if (quyen == "1") {
+                    $('#divKhoa').addClass('d-none');
+                    $('#divChucVu').removeClass('d-none');
+                } else {
+                    $('#divKhoa').removeClass('d-none');
+                    $('#divChucVu').addClass('d-none');
+                    $('#profileKhoa').val(res.Khoa);
+                }
+
+                $('#modalProfile').modal('show');
+            }
+        },
+        error: function(xhr, status, error) {
+            console.error("Lỗi: " + error);
+            alert("Không thể kết nối với hệ thống. Hãy thử đăng nhập lại!");
+        }
+    });
+}
+    </script>
+
+    <script src="~/Scripts/bootstrap.bundle.min.js"></script>
+
+    @RenderSection("Scripts", required: false)
+
+</body>
+</html>
+

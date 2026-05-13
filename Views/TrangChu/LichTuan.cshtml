@@ -1,0 +1,145 @@
+﻿@model List<QuanLyPhongMay.ViewModels.LichTuanPhongViewModel>
+
+@{
+    Layout = "~/Views/Shared/_LayoutAdmin.cshtml";
+
+    string GetTenThu(DayOfWeek day)
+    {
+        switch (day)
+        {
+            case DayOfWeek.Monday: return "Thứ 2";
+            case DayOfWeek.Tuesday: return "Thứ 3";
+            case DayOfWeek.Wednesday: return "Thứ 4";
+            case DayOfWeek.Thursday: return "Thứ 5";
+            case DayOfWeek.Friday: return "Thứ 6";
+            case DayOfWeek.Saturday: return "Thứ 7";
+            case DayOfWeek.Sunday: return "CN";
+            default: return "";
+        }
+    }
+
+    string GetCssClass(string trangThai)
+    {
+        switch (trangThai)
+        {
+            case "DaDuyet": return "da-duyet";
+            case "ChuaDuyet": return "chua-duyet";
+            default: return "trong";
+        }
+    }
+}
+
+<style>
+    table.table-bordered td,
+    table.table-bordered th {
+        border: 2px solid #999; /* viền */
+        text-align: center;
+        vertical-align: middle;
+    }
+
+    td.trong {
+        background-color: #ddd !important; /* xám nhạt */
+    }
+
+    table tbody tr:nth-child(even) td.trong {
+        background-color: #ffffff !important;
+    }
+
+    td.chua-duyet {
+        background-color: #fff9c4; /* vàng nhạt */
+    }
+
+    .legend span {
+        padding: 6px 15px;
+        margin: 0 10px;
+        border-radius: 4px;
+        font-size: 14px;
+        font-weight: 700;
+    }
+
+    .ten-phong {
+        background-color: #333;
+        color: white;
+        padding: 12px;
+        text-align: center;
+        font-size: 20px;
+        margin: 30px 0 0px 0;
+        border-radius: 6px;
+    }
+</style>
+
+<h2 class="text-center my-4">LỊCH SỬ DỤNG PHÒNG MÁY THEO TUẦN</h2>
+
+<div class="text-center mb-4">
+    <form method="get" action="@Url.Action("LichTuan")" class="d-inline-block">
+        <label class="fw-bold me-2">Năm:</label>
+        <select name="nam" class="form-select d-inline-block w-auto me-3">
+            @for (int y = DateTime.Now.Year - 10; y <= DateTime.Now.Year; y++)
+            {
+                <option value="@y" @(ViewBag.Nam == y ? "selected" : "")>@y</option>
+            }
+        </select>
+
+        <label class="fw-bold me-2">Tuần:</label>
+        <select name="tuan" class="form-select d-inline-block w-auto me-3">
+            @for (int w = 1; w <= 53; w++)
+            {
+                <option value="@w" @(ViewBag.Tuan == w ? "selected" : "")>Tuần @w</option>
+            }
+        </select>
+
+        <button type="submit" class="btn btn-primary">Xem lịch</button>
+        <a href="@Url.Action("LichTuan")" class="btn btn-success ms-2">Tuần này</a>
+    </form>
+</div>
+
+<h3 class="text-center mb-4">
+    TUẦN @ViewBag.Tuan - NĂM @ViewBag.Nam - PHÒNG: TẤT CẢ
+</h3>
+
+<div class="text-center mb-5 legend">
+    <span style="background:#ffebee;">Đã duyệt</span>
+    <span style="background:#fff9c4;">Chưa duyệt</span>
+    <span style="background:#f8f9fa;">Trống</span>
+</div>
+
+@foreach (var phong in Model)
+{
+    <div class="phong-block">
+        <h3 class="ten-phong">@phong.TenPhong</h3>
+
+        <table class="table table-bordered">
+            <thead>
+                <tr>
+                    <th>Tiết</th>
+                    @for (int d = 0; d < 7; d++)
+                    {
+                        var ngay = phong.NgayBatDauTuan.AddDays(d);
+                        <th>@GetTenThu(ngay.DayOfWeek)<br />@ngay.ToString("dd/MM")</th>
+                    }
+                </tr>
+            </thead>
+            <tbody>
+                @for (int tiet = 1; tiet <= 13; tiet++)
+                {
+                    <tr>
+                        <td><strong>Tiết @tiet</strong></td>
+                        @for (int ngay = 0; ngay < 7; ngay++)
+                        {
+                            var cell = phong.Lich[tiet - 1][ngay];
+                            <td class="@GetCssClass(cell.TrangThai)">
+                                @if (!cell.IsTrong)
+                                {
+                                    <div>
+                                        <strong>@cell.HoTenGiangVien</strong><br />
+                                        @cell.MonHoc
+                                    </div>
+                                }
+                            </td>
+                        }
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

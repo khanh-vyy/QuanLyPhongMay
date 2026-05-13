@@ -1,0 +1,98 @@
+﻿@model QuanLyPhongMay.Models.BaoCaoSuCo
+
+@{
+    ViewBag.Title = "Xác nhận hủy phiếu sự cố SC" + Model.MaSuCo.ToString("D3");
+    Layout = "~/Views/Shared/_LayoutAdmin.cshtml";
+}
+
+<div class="container-fluid mt-4">
+    <!-- TIÊU ĐỀ TRANG -->
+    <div class="mb-4">
+        <h2 class="fw-bold text-danger mb-1 text-uppercase">
+            <i class="fas fa-trash-alt me-2"></i>Xác nhận hủy báo cáo
+        </h2>
+        <p class="text-muted small">Phiếu: <strong>SC@(Model.MaSuCo.ToString("D3"))</strong> | Trạng thái hiện tại: <span class="badge bg-warning text-dark">@Model.TrangThai</span></p>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <!-- CẢNH BÁO -->
+            <div class="alert alert-danger shadow-sm border-0 d-flex align-items-center mb-4">
+                <i class="fas fa-exclamation-triangle fa-2x me-3"></i>
+                <div>
+                    <h5 class="alert-heading fw-bold mb-1">Bạn có chắc chắn muốn hủy phiếu này?</h5>
+                    <p class="mb-0 small">Thao tác này sẽ chuyển trạng thái phiếu sang <strong>"Đã hủy"</strong>. Cả bạn và Admin vẫn sẽ thấy lịch sử này nhưng phiếu sẽ không được xử lý thêm.</p>
+                </div>
+            </div>
+
+            <div class="custom-panel-header shadow-sm bg-danger rounded-top">
+                <div class="px-4 py-3">
+                    <h6 class="text-white fw-bold mb-0 text-uppercase">
+                        <i class="fas fa-file-invoice me-2"></i>Tóm tắt thông tin phiếu
+                    </h6>
+                </div>
+            </div>
+
+            <div class="card shadow-sm border-0 mb-4" style="border-top-left-radius: 0; border-top-right-radius: 0;">
+                <div class="card-body p-4">
+                    <div class="row g-3">
+                        <div class="col-sm-4 text-muted small text-uppercase fw-bold">Phòng máy:</div>
+                        <div class="col-sm-8 fw-bold">@Model.Phong.TenPhong</div>
+
+                        <div class="col-sm-4 text-muted small text-uppercase fw-bold">Loại sự cố:</div>
+                        <div class="col-sm-8">@Model.LoaiSuCo</div>
+
+                        <div class="col-sm-4 text-muted small text-uppercase fw-bold">Mức độ:</div>
+                        <div class="col-sm-8">
+                            <span class="badge @(Model.MucDo == "Nghiêm trọng" ? "bg-danger" : "bg-success")">@Model.MucDo</span>
+                        </div>
+
+                        <div class="col-sm-4 text-muted small text-uppercase fw-bold">Người báo cáo:</div>
+                        <div class="col-sm-8 text-primary fw-bold">@Model.GiangVien.HoTen</div>
+
+                        <div class="col-sm-4 text-muted small text-uppercase fw-bold">Thời gian:</div>
+                        <div class="col-sm-8">@Model.NgayBao.Value.ToString("dd/MM/yyyy HH:mm")</div>
+
+                        <div class="col-sm-4 text-muted small text-uppercase fw-bold">Nội dung lỗi:</div>
+                        <div class="col-sm-8 fst-italic">"@Model.MoTaChiTiet"</div>
+                    </div>
+
+                    <hr class="my-4" />
+
+                    @using (Html.BeginForm())
+                    {
+                        @Html.AntiForgeryToken()
+                        <div class="d-flex justify-content-end gap-2">
+                            <a href="@Url.Action("Index")" class="btn btn-light border px-4 fw-bold">
+                                <i class="fas fa-chevron-left me-1"></i> QUAY LẠI
+                            </a>
+                            <button type="submit" class="btn btn-danger px-5 fw-bold shadow-sm">
+                                <i class="fas fa-ban me-1"></i> XÁC NHẬN HỦY PHIẾU
+                            </button>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .bg-danger {
+        background-color: #dc3545 !important;
+    }
+
+    .custom-panel-header {
+        border-top-left-radius: 8px;
+        border-top-right-radius: 8px;
+    }
+
+    .btn-danger {
+        transition: 0.3s;
+    }
+
+        .btn-danger:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(220, 53, 69, 0.3) !important;
+        }
+</style>

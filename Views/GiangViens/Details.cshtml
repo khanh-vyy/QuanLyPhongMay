@@ -1,0 +1,66 @@
+﻿@model QuanLyPhongMay.Models.GiangVien
+
+@{
+    ViewBag.Title = "Chi tiết giảng viên";
+    Layout = "~/Views/Shared/_LayoutAdmin.cshtml";
+}
+
+<div class="container-fluid mt-4">
+    <h2 class="text-primary fw-bold">
+        <i class="fas fa-users-cog me-2"></i> QUẢN LÝ GIẢNG VIÊN
+    </h2>
+
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><i class="fas fa-home"></i> <a href="/">Trang chủ</a></li>
+            <li class="breadcrumb-item"><a href="@Url.Action("Index")">Danh sách giảng viên</a></li>
+            <li class="breadcrumb-item active">Chi tiết</li>
+        </ol>
+    </nav>
+
+    <div class="card shadow-sm border-0 mx-auto" style="max-width: 800px;">
+        <div class="card-header bg-primary text-white fw-bold py-3">
+            <i class="fas fa-info-circle me-2"></i> THÔNG TIN CHI TIẾT GIẢNG VIÊN
+        </div>
+
+        <div class="card-body p-0">
+            <div class="row border-bottom py-3 px-4">
+                <div class="col-4 text-end text-muted fw-bold">Mã giảng viên:</div>
+                <div class="col-8 fw-bold text-primary">@Model.MaGiangVien</div>
+            </div>
+
+            <div class="row border-bottom py-3 px-4">
+                <div class="col-4 text-end text-muted fw-bold">Họ và Tên:</div>
+                <div class="col-8 fw-bold">@Model.HoTen</div>
+            </div>
+
+            <div class="row border-bottom py-3 px-4">
+                <div class="col-4 text-end text-muted fw-bold">Email:</div>
+                <div class="col-8">@Model.Email</div>
+            </div>
+
+            <div class="row border-bottom py-3 px-4">
+                <div class="col-4 text-end text-muted fw-bold">Số điện thoại:</div>
+                <div class="col-8">@Model.SDT</div>
+            </div>
+
+            <div class="row py-3 px-4">
+                <div class="col-4 text-end text-muted fw-bold">Quyền hạn:</div>
+                <div class="col-8">
+                    <span class="badge bg-success px-3">
+                        <i class="fas fa-user-shield me-1"></i> Giảng viên
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <div class="card-footer bg-light py-3 d-flex justify-content-end gap-2">
+            <a href="@Url.Action("Index")" class="btn btn-secondary px-4 shadow-sm">
+                <i class="fas fa-reply me-1"></i> Quay lại
+            </a>
+            <a href="@Url.Action("Edit", new { id = Model.MaGiangVien })" class="btn btn-primary px-4 fw-bold shadow-sm">
+                <i class="fas fa-edit me-1"></i> Cập nhật thông tin
+            </a>
+        </div>
+    </div>
+</div>

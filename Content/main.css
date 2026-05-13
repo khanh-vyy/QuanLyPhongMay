@@ -1,0 +1,133 @@
+﻿* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Roboto', sans-serif;
+    background-color: #f5f7fa;
+    color: #333;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+:root {
+    --ntu-blue: #24467d;
+    --bg-color: #eef2f7;
+    --text-red: #d93025;
+    --input-border: #b0c4de;
+}
+
+/* Header */
+.header-main {
+    background: white;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+}
+
+.header-top {
+    padding: 1rem 0;
+}
+
+.logo {
+    height: 100px;
+    width: auto;
+    object-fit: contain;
+}
+
+.header-title h1 {
+    font-size: 2rem;
+    font-weight: 700;
+    margin: 0;
+    letter-spacing: 1px;
+    color: var(--ntu-blue);
+}
+
+.header-title p {
+    font-size: 1.5rem;
+    font-weight: 600;
+    margin: 0;
+    opacity: 0.9;
+    color: #0C1729;
+}
+
+.user-info {
+    font-size: 0.95rem;
+    color: #333;
+}
+
+    .user-info a {
+        color: #0066cc;
+        transition: color 0.2s;
+    }
+
+        .user-info a:hover {
+            color: #ffdd57;
+            text-decoration: underline;
+        }
+
+/* Menu */
+.header-menu-full {
+    background-color: #24467D;
+    padding: 0.7rem 0;
+}
+
+    .header-menu-full .nav-link {
+        color: white !important;
+        font-weight: 500;
+        padding: 0.65rem 1.1rem !important;
+        transition: all 0.25s;
+    }
+
+        .header-menu-full .nav-link:hover,
+        .header-menu-full .nav-link.active {
+            background-color: rgba(255, 255, 255, 0.15);
+            border-radius: 6px;
+            color: #ffdd57 !important;
+        }
+
+/* Buttons */
+.btn-highlight {
+    background-color: #c8102e;
+    color: white;
+    font-weight: 600;
+    border: none;
+    padding: 0.6rem 1.3rem;
+    transition: all 0.25s;
+}
+
+    .btn-highlight:hover {
+        background-color: #a50d26;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 10px rgba(200, 16, 46, 0.35);
+    }
+
+/* Footer */
+.ntu-footer {
+    background-color: #24467d;
+    color: white;
+    font-size: 16px;
+    padding: 15px 0;
+    margin-top: auto;
+}
+
+.ntu-footer-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+.ntu-footer a {
+    color: white;
+    text-decoration: none;
+}
+
+    .ntu-footer a:hover {
+        text-decoration: underline;
+    }

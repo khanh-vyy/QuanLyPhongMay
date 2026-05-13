@@ -1,0 +1,129 @@
+﻿@model QuanLyPhongMay.Models.BaoCaoSuCo
+
+@{
+    ViewBag.Title = "Báo cáo sự cố mới";
+    Layout = "~/Views/Shared/_LayoutAdmin.cshtml";
+}
+
+<div class="container-fluid mt-4">
+    <!-- 1. TIÊU ĐỀ TRANG & BREADCRUMB -->
+    <div class="mb-4">
+        <h2 class="fw-bold text-primary mb-1 text-uppercase">
+            <i class="fas fa-plus-circle me-2"></i>Tạo báo cáo sự cố
+        </h2>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb bg-transparent p-0">
+                <li class="breadcrumb-item"><a href="@Url.Action("LichTuan", "TrangChu")" class="text-decoration-none text-dark"><i class="fas fa-home me-1"></i>Trang chủ</a></li>
+                <li class="breadcrumb-item"><a href="@Url.Action("Index")" class="text-decoration-none text-dark">Danh sách sự cố</a></li>
+                <li class="breadcrumb-item active text-muted" aria-current="page">Báo cáo mới</li>
+            </ol>
+        </nav>
+    </div>
+
+    <!-- 2. FORM NHẬP LIỆU TRONG PANEL XANH -->
+    <div class="custom-panel-header shadow-sm">
+        <div class="px-4 py-3">
+            <h6 class="text-white fw-bold mb-0 text-uppercase">
+                <i class="fas fa-edit me-2"></i>Thông tin chi tiết sự cố
+            </h6>
+        </div>
+    </div>
+
+    <div class="card shadow-sm border-0 mb-4" style="border-top-left-radius: 0; border-top-right-radius: 0; border-bottom-left-radius: 8px; border-bottom-right-radius: 8px;">
+        <div class="card-body p-4">
+            @using (Html.BeginForm())
+            {
+                @Html.AntiForgeryToken()
+                @Html.ValidationSummary(true, "", new { @class = "alert alert-danger" })
+
+                <div class="row g-4">
+                    <!-- Chọn phòng máy -->
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold small text-uppercase text-muted">Phòng máy bị sự cố</label>
+                        @Html.DropDownList("MaPhong", null, "-- Chọn phòng máy --", htmlAttributes: new { @class = "form-select shadow-sm" })
+                        @Html.ValidationMessageFor(model => model.MaPhong, "", new { @class = "text-danger small" })
+                    </div>
+
+                    <!-- Loại sự cố (Đã đổi thành Dropdown) -->
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold small text-uppercase text-muted">Loại sự cố</label>
+                        @Html.DropDownListFor(model => model.LoaiSuCo, new SelectList(new[] {
+                            new { Value = "Lỗi thiết bị", Text = "Lỗi thiết bị" },
+                            new { Value = "Lỗi phần mềm", Text = "Lỗi phần mềm" },
+                            new { Value = "Lỗi mạng", Text = "Lỗi mạng" },
+                            new { Value = "Khác", Text = "Khác" }
+                        }, "Value", "Text"), "-- Chọn loại sự cố --", new { @class = "form-select shadow-sm" })
+                        @Html.ValidationMessageFor(model => model.LoaiSuCo, "", new { @class = "text-danger small" })
+                    </div>
+
+                    <!-- Mức độ sự cố (Dùng Radio cho chuyên nghiệp) -->
+                    <div class="col-md-12">
+                        <label class="form-label fw-bold small text-uppercase text-muted d-block mb-2">Mức độ ảnh hưởng</label>
+                        <div class="d-flex gap-4">
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="MucDo" id="mucdo1" value="Bình thường" checked>
+                                <label class="form-check-label text-success fw-bold" for="mucdo1">
+                                    <i class="fas fa-check-circle me-1"></i>Bình thường
+                                </label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="MucDo" id="mucdo2" value="Nghiêm trọng">
+                                <label class="form-check-label text-danger fw-bold" for="mucdo2">
+                                    <i class="fas fa-exclamation-triangle me-1"></i>Nghiêm trọng
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Mô tả chi tiết -->
+                    <div class="col-md-12">
+                        <label class="form-label fw-bold small text-uppercase text-muted">Mô tả tình trạng chi tiết</label>
+                        @Html.TextAreaFor(model => model.MoTaChiTiet, new { @class = "form-control shadow-sm", rows = "4", placeholder = "Mô tả cụ thể máy số mấy, lỗi như thế nào..." })
+                        @Html.ValidationMessageFor(model => model.MoTaChiTiet, "", new { @class = "text-danger small" })
+                    </div>
+
+                    <!-- Nút bấm -->
+                    <div class="col-md-12 pt-3 border-top mt-4">
+                        <div class="d-flex justify-content-end gap-2">
+                            <a href="@Url.Action("Index")" class="btn btn-light border px-4 shadow-sm">
+                                <i class="fas fa-chevron-left me-2"></i>Quay lại
+                            </a>
+                            <button type="submit" class="btn btn-primary px-5 shadow-sm fw-bold">
+                                <i class="fas fa-paper-plane me-2"></i>GỬI BÁO CÁO
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<style>
+    .custom-panel-header {
+        background-color: #007bff;
+        border-top-left-radius: 8px;
+        border-top-right-radius: 8px;
+    }
+
+    .form-control:focus, .form-select:focus {
+        border-color: #007bff;
+        box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.1);
+    }
+
+    .breadcrumb-item + .breadcrumb-item::before {
+        content: "/";
+    }
+
+    .btn-primary {
+        background-color: #007bff;
+        border: none;
+        transition: 0.3s;
+    }
+
+        .btn-primary:hover {
+            background-color: #0056b3;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(0, 123, 255, 0.3) !important;
+        }
+</style>

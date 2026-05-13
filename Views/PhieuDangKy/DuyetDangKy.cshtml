@@ -1,0 +1,292 @@
+﻿@model IEnumerable<QuanLyPhongMay.ViewModels.DangKyViewModel>
+
+@{
+    ViewBag.Title = "Admin - Duyệt Đăng Ký";
+    Layout = "~/Views/Shared/_LayoutAdmin.cshtml";
+
+    var grid = new WebGrid(
+        source: Model,
+        canPage: true,
+        canSort: true,
+        defaultSort: "NgayMuon",
+        rowsPerPage: 15
+    );
+}
+
+<div class="container-fluid px-4">
+    <div class="text-center mt-5 mb-4">
+        <h1 class="fw-bold text-primary display-6">
+            <i class="fas fa-user-check me-3"></i>DANH SÁCH YÊU CẦU CHỜ DUYỆT
+        </h1>
+        <h4 class="text-muted fw-normal">Chế độ dành cho: <strong class="text-dark">Quản trị viên</strong></h4>
+    </div>
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-warning text-center shadow-sm">
+            <i class="fas fa-exclamation-triangle me-2"></i> @TempData["Error"]
+        </div>
+    }
+
+    <style>
+        /* Container bảng */
+        .table-responsive {
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            background: #f8f9fa;
+            padding: 15px;
+        }
+
+        .table {
+            background-color: white;
+            margin-bottom: 0;
+            table-layout: fixed;
+            width: 100%;
+        }
+
+            /* HEADER: Ép tất cả chữ màu TRẮNG sáng */
+            .table thead th,
+            .table thead th a,
+            .table thead th * {
+                background-color: #007bff !important;
+                color: #ffffff !important; /* Chữ trắng sáng */
+                font-weight: 700 !important;
+                text-transform: uppercase;
+                font-size: 14px !important;
+                padding: 15px 10px !important;
+                border: none !important;
+                text-align: center !important;
+                text-decoration: none !important;
+            }
+
+            /* BODY: Ép tất cả chữ màu ĐEN ĐẬM như ngày mượn */
+            .table tbody td {
+                vertical-align: middle !important;
+                padding: 12px 5px !important;
+                font-size: 15px !important;
+                border-bottom: 1px solid #dee2e6;
+                text-align: center !important;
+                color: #000000 !important; /* Màu đen tuyệt đối */
+                font-weight: 600 !important; /* Độ đậm chuẩn */
+            }
+
+        /* Badge PHÒNG MÁY: Nền XANH BIỂN, Chữ TRẮNG */
+        .badge-phong-new {
+            background-color: #007bff !important; /* Xanh biển */
+            color: #ffffff !important; /* Chữ trắng */
+            padding: 8px 12px;
+            border-radius: 4px;
+            font-weight: 700;
+            display: inline-block;
+            width: 100%;
+            box-shadow: 0 2px 4px rgba(0,123,255,0.2);
+        }
+
+        /* Nút thao tác */
+        .btn-admin {
+            font-weight: 600;
+            padding: 7px 12px;
+            border-radius: 4px;
+            transition: all 0.2s;
+            color: white !important;
+        }
+
+        .btn-duyet {
+            background-color: #28a745;
+            border: none;
+        }
+
+        .btn-huy {
+            background-color: #dc3545;
+            border: none;
+        }
+
+        .btn-admin:hover {
+            transform: translateY(-2px);
+            opacity: 0.9;
+        }
+
+        /* Phân trang */
+        .grid-footer {
+            padding: 15px !important;
+            text-align: center;
+        }
+
+            .grid-footer a, .grid-footer b {
+                padding: 6px 12px;
+                border: 1px solid #ddd;
+                margin: 0 2px;
+                text-decoration: none;
+                border-radius: 4px;
+                color: #007bff;
+            }
+
+            .grid-footer b {
+                background: #007bff;
+                color: white;
+                border-color: #007bff;
+            }
+
+        /* Kích thước cột */
+        .w-gv {
+            width: 180px;
+        }
+
+        .w-phong {
+            width: 140px;
+        }
+
+        .w-date {
+            width: 120px;
+        }
+
+        .w-tiet {
+            width: 90px;
+        }
+
+        .w-mucdich {
+            width: auto;
+        }
+
+        .w-action {
+            width: 180px;
+        }
+
+        .mucdich-cell {
+            text-align: left !important;
+            white-space: normal;
+            word-wrap: break-word;
+            line-height: 1.4;
+        }
+    </style>
+
+    <div class="card shadow-sm mb-4 border-0 mt-4">
+        <div class="card-body bg-light">
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label class="form-label fw-bold small text-muted">TÌM KIẾM CHUNG</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-white border-primary"><i class="fas fa-search text-primary"></i></span>
+                        <input type="text" id="txtSearch" class="form-control border-primary" placeholder="Tìm tên giảng viên, phòng, mục đích...">
+                    </div>
+                </div>
+
+                <div class="col-md-3">
+                    <label class="form-label fw-bold small text-muted">LỌC THEO NGÀY</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-white border-primary"><i class="fas fa-calendar-day text-primary"></i></span>
+                        <input type="date" id="dateFilter" class="form-control border-primary">
+                    </div>
+                </div>
+
+                <div class="col-md-3">
+                    <label class="form-label fw-bold small text-muted">LỌC TIẾT</label>
+                    <select class="form-select border-primary fw-bold" id="tietFilter">
+                        <option value="">-- Tất cả tiết --</option>
+                        @for (int i = 1; i <= 13; i++)
+                        {
+                            <option value="@i">Tiết @i</option>
+                        }
+                    </select>
+                </div>
+
+                <div class="col-md-2 d-flex align-items-end">
+                    <button class="btn btn-outline-secondary w-100" onclick="location.reload()">
+                        <i class="fas fa-undo me-1"></i> Làm mới
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="table-responsive mt-4">
+        @if (Model != null && Model.Any())
+        {
+            @grid.GetHtml(
+                tableStyle: "table table-hover",
+                headerStyle: "",
+                footerStyle: "grid-footer",
+                mode: WebGridPagerModes.Numeric,
+                columns: grid.Columns(
+                    grid.Column("HoTenGiangVien", header: "Người mượn", style: "w-gv",
+                        format: @<text>@item.HoTenGiangVien</text>),
+
+grid.Column("TenPhong", header: "Phòng máy", style: "w-phong",
+format: @<text><span class="badge-phong-new">@item.TenPhong</span></text>),
+
+grid.Column("NgayMuon", header: "Ngày mượn", style: "w-date",
+format: @<text>@item.NgayMuon.ToString("dd/MM/yyyy")</text>),
+
+grid.Column("TietHoc", header: "Tiết", style: "w-tiet",
+format: @<text>@item.TietHoc</text>),
+
+grid.Column("MucDich", header: "Mục đích / Nội dung", style: "w-mucdich",
+format: @<text><div class="mucdich-cell">@item.MucDich</div></text>),
+
+grid.Column(header: "Thao tác", style: "w-action", format: @<text>
+    <form action="@Url.Action("XuLyDuyet", "PhieuDangKy")" method="post" style="display:inline">
+        <input type="hidden" name="maMuon" value="@item.MaMuon" />
+        <button type="submit" name="hanhDong" value="Duyet" class="btn-admin btn-duyet" onclick="return confirm('Bạn có chắc muốn Duyệt phiếu này?')">
+            <i class="fas fa-check"></i> Duyệt
+        </button>
+        <button type="submit" name="hanhDong" value="TuChoi" class="btn-admin btn-huy" onclick="return confirm('Bạn có chắc muốn Hủy phiếu này?')">
+            <i class="fas fa-times"></i> Hủy
+        </button>
+    </form>
+</text>)
+)
+)
+        }
+        else
+        {
+            <div class="p-5 text-center text-muted">
+                <i class="fas fa-inbox fa-3x mb-3 d-block"></i>
+                <p class="h5">Hiện không có yêu cầu nào đang chờ xử lý.</p>
+            </div>
+        }
+    </div>
+
+    <div class="text-center mt-3 mb-5 text-muted">
+        Tổng cộng: <strong>@Model.Count()</strong> yêu cầu đang chờ duyệt
+    </div>
+</div>
+
+<script>
+    $(document).ready(function () {
+        function filterGrid() {
+            var searchVal = $('#txtSearch').val().toLowerCase();
+            var dateVal = $('#dateFilter').val(); // Định dạng yyyy-mm-dd
+            var tietVal = $('#tietFilter').val();
+
+            // Chuyển dateVal sang dd/mm/yyyy để khớp với hiển thị trong bảng
+            var dateFormatted = "";
+            if (dateVal) {
+                var d = new Date(dateVal);
+                dateFormatted = ("0" + d.getDate()).slice(-2) + "/" + ("0" + (d.getMonth() + 1)).slice(-2) + "/" + d.getFullYear();
+            }
+
+            $("table.table tbody tr").each(function () {
+                var rowText = $(this).text().toLowerCase();
+
+                // Lấy dữ liệu từng cột (WebGrid render td theo thứ tự)
+                var rowDate = $(this).find("td:nth-child(3)").text().trim(); // Cột Ngày mượn
+                var rowTiet = $(this).find("td:nth-child(4)").text().trim(); // Cột Tiết
+
+                var matchSearch = rowText.indexOf(searchVal) > -1;
+                var matchDate = dateVal === "" || rowDate === dateFormatted;
+                var matchTiet = tietVal === "" || rowTiet.split(',').map(s => s.trim()).includes(tietVal);
+
+                if (matchSearch && matchDate && matchTiet) {
+                    $(this).show();
+                } else {
+                    $(this).hide();
+                }
+            });
+        }
+
+        // Kích hoạt khi có thay đổi
+        $('#txtSearch').on('keyup', filterGrid);
+        $('#dateFilter, #tietFilter').on('change', filterGrid);
+    });
+</script>

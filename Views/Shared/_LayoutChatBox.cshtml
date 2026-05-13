@@ -1,0 +1,187 @@
+﻿<style>
+    /* Nút mở chat tròn ở góc */
+    .chat-btn-toggle {
+        position: fixed;
+        bottom: 30px;
+        right: 30px;
+        width: 60px;
+        height: 60px;
+        background-color: #0d6efd; /* Màu xanh Bootstrap */
+        color: white;
+        border-radius: 50%;
+        text-align: center;
+        line-height: 60px;
+        font-size: 24px;
+        cursor: pointer;
+        box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        z-index: 9999; /* Tăng z-index để chắc chắn nổi trên cùng */
+        transition: transform 0.3s;
+    }
+
+        .chat-btn-toggle:hover {
+            transform: scale(1.1);
+        }
+
+    /* Khung chat chính */
+    .chat-box-container {
+        position: fixed;
+        bottom: 100px;
+        right: 30px;
+        width: 350px;
+        height: 450px;
+        background-color: white;
+        border-radius: 10px;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        display: none; /* Mặc định ẩn */
+        flex-direction: column;
+        z-index: 9999;
+        overflow: hidden;
+    }
+
+    /* Header của khung chat */
+    .chat-header {
+        background-color: #0d6efd;
+        color: white;
+        padding: 15px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-weight: bold;
+    }
+
+    /* Vùng nội dung tin nhắn */
+    .chat-content {
+        flex: 1;
+        padding: 15px;
+        overflow-y: auto;
+        background-color: #f8f9fa;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    /* Input nhập liệu */
+    .chat-input-area {
+        padding: 10px;
+        border-top: 1px solid #ddd;
+        display: flex;
+        gap: 5px;
+        background: white;
+    }
+
+    /* Bong bóng tin nhắn */
+    .msg {
+        max-width: 80%;
+        padding: 8px 12px;
+        border-radius: 15px;
+        font-size: 14px;
+        line-height: 1.4;
+    }
+
+    .msg-user {
+        align-self: flex-end;
+        background-color: #0d6efd;
+        color: white;
+        border-bottom-right-radius: 2px;
+    }
+
+    .msg-bot {
+        align-self: flex-start;
+        background-color: #e9ecef;
+        color: black;
+        border-bottom-left-radius: 2px;
+    }
+
+    /* Hiệu ứng loading */
+    .typing-indicator {
+        font-style: italic;
+        color: #888;
+        font-size: 12px;
+        display: none;
+    }
+</style>
+
+<div class="chat-btn-toggle" onclick="toggleChat()">
+    <i class="fas fa-robot"></i>
+</div>
+
+<div class="chat-box-container" id="chatBox">
+    <div class="chat-header">
+        <span><i class="fas fa-robot me-2"></i>Trợ Lý Phòng Máy</span>
+        <button type="button" class="btn-close btn-close-white" onclick="toggleChat()"></button>
+    </div>
+
+    <div class="chat-content" id="chatContent">
+        <div class="msg msg-bot">Xin chào! Tôi có thể giúp gì cho bạn về lịch phòng máy?</div>
+    </div>
+
+    <div class="typing-indicator ms-3 mb-2" id="typingIndicator">AI đang suy nghĩ...</div>
+
+    <div class="chat-input-area">
+        <input type="text" id="userQuestion" class="form-control" placeholder="Nhập câu hỏi..." onkeypress="handleEnter(event)">
+        <button class="btn btn-primary" onclick="sendMessage()"><i class="fas fa-paper-plane"></i></button>
+    </div>
+</div>
+
+<script>
+    function toggleChat() {
+        var chatBox = document.getElementById("chatBox");
+        if (chatBox.style.display === "none" || chatBox.style.display === "") {
+            chatBox.style.display = "flex";
+            // Tự động focus vào ô nhập liệu khi mở
+            setTimeout(function() { document.getElementById("userQuestion").focus(); }, 100);
+        } else {
+            chatBox.style.display = "none";
+        }
+    }
+
+    function handleEnter(e) {
+        if (e.key === "Enter") {
+            sendMessage();
+        }
+    }
+
+    function sendMessage() {
+        var input = document.getElementById("userQuestion");
+        var message = input.value.trim();
+        if (message === "") return;
+
+        // 1. Hiển thị tin nhắn người dùng
+        appendMessage(message, "user");
+        input.value = "";
+
+        // 2. Hiển thị trạng thái đang nhập
+        document.getElementById("typingIndicator").style.display = "block";
+        var chatContent = document.getElementById("chatContent");
+        chatContent.scrollTop = chatContent.scrollHeight;
+
+        // 3. Gọi API về Controller PhongAI
+        // Lưu ý: Đảm bảo đường dẫn /PhongAI/TraLoi là chính xác với Controller của bạn
+        fetch('/PhongAI/TraLoi?cauHoi=' + encodeURIComponent(message))
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById("typingIndicator").style.display = "none";
+                appendMessage(data.answer, "bot");
+            })
+            .catch(error => {
+                document.getElementById("typingIndicator").style.display = "none";
+                appendMessage("Lỗi kết nối tới Server hoặc API AI chưa phản hồi.", "bot");
+                console.error('Error:', error);
+            });
+    }
+
+    function appendMessage(text, sender) {
+        var chatContent = document.getElementById("chatContent");
+        var div = document.createElement("div");
+        div.classList.add("msg");
+        div.classList.add(sender === "user" ? "msg-user" : "msg-bot");
+
+        // Xử lý xuống dòng nếu AI trả về văn bản có xuống dòng
+        div.innerText = text;
+
+        chatContent.appendChild(div);
+
+        // Tự động cuộn xuống dưới cùng
+        chatContent.scrollTop = chatContent.scrollHeight;
+    }
+</script>

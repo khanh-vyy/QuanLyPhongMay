@@ -1,0 +1,135 @@
+﻿@model QuanLyPhongMay.ViewModels.LichTuanPhongViewModel
+@{
+    Layout = "~/Views/Shared/_LayoutAdmin.cshtml";
+
+    string[] thu = { "Thứ 2", "Thứ 3", "Thứ 4", "Thứ 5", "Thứ 6", "Thứ 7", "CN" };
+
+    string GetCssClass(string trangThai)
+    {
+        switch (trangThai)
+        {
+            case "DaDuyet": return "da-duyet";
+            case "ChuaDuyet": return "chua-duyet";
+            default: return "trong";
+        }
+    }
+}
+
+<h2 class="text-center">LỊCH PHÒNG THEO TUẦN</h2>
+
+<form method="get" class="row g-2 mb-4">
+    <div class="col-md-4">
+        <select name="maPhong" class="form-select">
+            @foreach (var p in ViewBag.PhongList as List<SelectListItem>)
+            {
+                <option value="@p.Value" @(p.Value == ViewBag.MaPhong ? "selected" : "")>
+                    @p.Text
+                </option>
+            }
+        </select>
+    </div>
+
+    <div class="col-md-3">
+        <select name="tuan" class="form-select d-inline-block w-100 me-3">
+            @for (int w = 1; w <= 53; w++)
+            {
+                <option value="@w" @(ViewBag.Tuan == w ? "selected" : "")>Tuần @w</option>
+            }
+        </select>
+    </div>
+
+    <div class="col-md-3">
+        <input type="number" name="nam" class="form-control" value="@ViewBag.Nam" />
+    </div>
+
+    <div class="col-md-2">
+        <button class="btn btn-primary w-100">Tìm</button>
+    </div>
+</form>
+
+
+<div class="text-center mb-5 legend">
+    <span style="background:#ffebee;">Đã duyệt</span>
+    <span style="background:#fff9c4;">Chưa duyệt</span>
+    <span style="background:#f8f9fa;">Trống</span>
+</div>
+
+@if (Model != null)
+{
+    <h4 class="ten-phong">@Model.TenPhong</h4>
+    <table class="table table-bordered text-center">
+        <thead>
+            <tr>
+                <th>Tiết</th>
+                @for (int d = 0; d < 7; d++)
+                {
+                    var ngay = ((DateTime)ViewBag.NgayBatDau).AddDays(d);
+                    <th>@thu[d] (@ngay.ToString("dd/MM"))</th>
+                }
+            </tr>
+        </thead>
+        <tbody>
+            @for (int t = 1; t <= 13; t++)
+            {
+                <tr>
+                    <td><strong>Tiết @t</strong></td>
+                    @for (int d = 0; d < 7; d++)
+                    {
+                        var cell = Model.Lich[t - 1][d];
+                        <td class="@GetCssClass(cell.TrangThai)">
+                            @if (!cell.IsTrong)
+                            {
+                                <div style="font-size: 12px; line-height: 1.4;">
+                                    <strong>@cell.HoTenGiangVien</strong>
+                                    <br />@cell.MonHoc
+                                </div>
+                            }
+
+                        </td>
+                    }
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+<style>
+    table.table-bordered td,
+    table.table-bordered th {
+        border: 2px solid #999; /* viền */
+    }
+
+    td.trong {
+        background-color: #ddd; /* xám nhạt */
+    }
+
+    table tbody tr:nth-child(even) td.trong {
+        background-color: #ffffff;
+    }
+
+    td.da-duyet {
+        background-color: #ffebee !important; /* đỏ nhạt */
+    }
+
+    td.chua-duyet {
+        background-color: #fff9c4 !important; /* vàng nhạt */
+    }
+
+    .legend span {
+        padding: 6px 15px;
+        margin: 0 10px;
+        border-radius: 4px;
+        font-size: 14px;
+        font-weight: 700;
+    }
+
+    .ten-phong {
+        background-color: #333;
+        color: white;
+        padding: 12px;
+        text-align: center;
+        font-size: 20px;
+        margin: 30px 0 0 0;
+        border-radius: 6px;
+    }
+</style>

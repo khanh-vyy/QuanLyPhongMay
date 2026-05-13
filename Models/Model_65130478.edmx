@@ -1,0 +1,624 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<edmx:Edmx Version="3.0" xmlns:edmx="http://schemas.microsoft.com/ado/2009/11/edmx">
+  <!-- EF Runtime content -->
+  <edmx:Runtime>
+    <!-- SSDL content -->
+    <edmx:StorageModels>
+    <Schema Namespace="QuanLyPhongMayModel.Store" Provider="System.Data.SqlClient" ProviderManifestToken="2012" Alias="Self" xmlns:store="http://schemas.microsoft.com/ado/2007/12/edm/EntityStoreSchemaGenerator" xmlns:customannotation="http://schemas.microsoft.com/ado/2013/11/edm/customannotation" xmlns="http://schemas.microsoft.com/ado/2009/11/edm/ssdl">
+        <EntityType Name="BaoCaoSuCo">
+          <Key>
+            <PropertyRef Name="MaSuCo" />
+          </Key>
+          <Property Name="MaSuCo" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="MaPhong" Type="varchar" MaxLength="10" Nullable="false" />
+          <Property Name="MaGiangVien" Type="varchar" MaxLength="10" Nullable="false" />
+          <Property Name="LoaiSuCo" Type="nvarchar" MaxLength="100" />
+          <Property Name="MoTaChiTiet" Type="nvarchar(max)" />
+          <Property Name="MucDo" Type="nvarchar" MaxLength="50" />
+          <Property Name="NgayBao" Type="datetime" />
+          <Property Name="TrangThai" Type="nvarchar" MaxLength="50" />
+          <Property Name="GhiChuAdmin" Type="nvarchar(max)" />
+        </EntityType>
+        <EntityType Name="DangKiMuon">
+          <Key>
+            <PropertyRef Name="MaMuon" />
+          </Key>
+          <Property Name="MaGiangVien" Type="varchar" MaxLength="10" />
+          <Property Name="MaPhong" Type="varchar" MaxLength="10" />
+          <Property Name="MaMuon" Type="varchar" MaxLength="50" Nullable="false" />
+          <Property Name="NgayMuon" Type="datetime" />
+          <Property Name="TietHoc" Type="nvarchar" MaxLength="20" />
+          <Property Name="TrangThai" Type="nvarchar" MaxLength="50" />
+          <Property Name="MucDich" Type="nvarchar" MaxLength="300" />
+          <Property Name="MaMonHoc" Type="nvarchar" MaxLength="50" />
+        </EntityType>
+        <EntityType Name="GiangDay">
+          <Key>
+            <PropertyRef Name="MaGiangVien" />
+            <PropertyRef Name="MaLop" />
+            <PropertyRef Name="MaMonHoc" />
+          </Key>
+          <Property Name="MaGiangVien" Type="varchar" MaxLength="10" Nullable="false" />
+          <Property Name="MaLop" Type="varchar" MaxLength="10" Nullable="false" />
+          <Property Name="MaMonHoc" Type="varchar" MaxLength="10" Nullable="false" />
+          <Property Name="NamHoc" Type="varchar" MaxLength="15" />
+          <Property Name="HocKy" Type="int" />
+        </EntityType>
+        <EntityType Name="GiangVien">
+          <Key>
+            <PropertyRef Name="MaGiangVien" />
+          </Key>
+          <Property Name="MaGiangVien" Type="varchar" MaxLength="10" Nullable="false" />
+          <Property Name="HoTen" Type="nvarchar" MaxLength="50" />
+          <Property Name="SDT" Type="varchar" MaxLength="15" />
+          <Property Name="GioiTinh" Type="nvarchar" MaxLength="10" />
+          <Property Name="Email" Type="varchar" MaxLength="50" />
+        </EntityType>
+        <EntityType Name="Lop">
+          <Key>
+            <PropertyRef Name="MaLop" />
+          </Key>
+          <Property Name="MaLop" Type="varchar" MaxLength="10" Nullable="false" />
+          <Property Name="TenLop" Type="nvarchar" MaxLength="50" />
+        </EntityType>
+        <EntityType Name="MonHoc">
+          <Key>
+            <PropertyRef Name="MaMonHoc" />
+          </Key>
+          <Property Name="MaMonHoc" Type="varchar" MaxLength="10" Nullable="false" />
+          <Property Name="TenMonHoc" Type="nvarchar" MaxLength="50" />
+          <Property Name="SoTC" Type="int" />
+        </EntityType>
+        <EntityType Name="Phong">
+          <Key>
+            <PropertyRef Name="MaPhong" />
+          </Key>
+          <Property Name="MaPhong" Type="varchar" MaxLength="10" Nullable="false" />
+          <Property Name="TenPhong" Type="nvarchar" MaxLength="50" />
+          <Property Name="TinhTrang" Type="nvarchar" MaxLength="20" />
+          <Property Name="SoMay" Type="int" />
+        </EntityType>
+        <EntityType Name="TaiKhoan">
+          <Key>
+            <PropertyRef Name="TenDangNhap" />
+          </Key>
+          <Property Name="TenDangNhap" Type="varchar" MaxLength="20" Nullable="false" />
+          <Property Name="MaGiangVien" Type="varchar" MaxLength="10" />
+          <Property Name="MatKhau" Type="varchar" MaxLength="50" />
+          <Property Name="QuyenTruyCap" Type="int" />
+        </EntityType>
+        <EntityType Name="ThongBao">
+          <Key>
+            <PropertyRef Name="MaTB" />
+          </Key>
+          <Property Name="MaTB" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="MaGiangVien" Type="nvarchar" MaxLength="50" />
+          <Property Name="NoiDung" Type="nvarchar(max)" />
+          <Property Name="NgayTao" Type="datetime" />
+          <Property Name="DaXem" Type="bit" />
+          <Property Name="LoaiThongBao" Type="nvarchar" MaxLength="50" />
+          <Property Name="LinkLienKet" Type="nvarchar" MaxLength="255" />
+        </EntityType>
+        <Association Name="FK__DangKiMuo__MaGia__46E78A0C">
+          <End Role="GiangVien" Type="Self.GiangVien" Multiplicity="0..1" />
+          <End Role="DangKiMuon" Type="Self.DangKiMuon" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="GiangVien">
+              <PropertyRef Name="MaGiangVien" />
+            </Principal>
+            <Dependent Role="DangKiMuon">
+              <PropertyRef Name="MaGiangVien" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK__DangKiMuo__MaPho__47DBAE45">
+          <End Role="Phong" Type="Self.Phong" Multiplicity="0..1" />
+          <End Role="DangKiMuon" Type="Self.DangKiMuon" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Phong">
+              <PropertyRef Name="MaPhong" />
+            </Principal>
+            <Dependent Role="DangKiMuon">
+              <PropertyRef Name="MaPhong" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK__GiangDay__MaGian__4222D4EF">
+          <End Role="GiangVien" Type="Self.GiangVien" Multiplicity="1" />
+          <End Role="GiangDay" Type="Self.GiangDay" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="GiangVien">
+              <PropertyRef Name="MaGiangVien" />
+            </Principal>
+            <Dependent Role="GiangDay">
+              <PropertyRef Name="MaGiangVien" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK__GiangDay__MaLop__4316F928">
+          <End Role="Lop" Type="Self.Lop" Multiplicity="1" />
+          <End Role="GiangDay" Type="Self.GiangDay" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Lop">
+              <PropertyRef Name="MaLop" />
+            </Principal>
+            <Dependent Role="GiangDay">
+              <PropertyRef Name="MaLop" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK__GiangDay__MaMonH__440B1D61">
+          <End Role="MonHoc" Type="Self.MonHoc" Multiplicity="1" />
+          <End Role="GiangDay" Type="Self.GiangDay" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="MonHoc">
+              <PropertyRef Name="MaMonHoc" />
+            </Principal>
+            <Dependent Role="GiangDay">
+              <PropertyRef Name="MaMonHoc" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK__TaiKhoan__MaGian__3B75D760">
+          <End Role="GiangVien" Type="Self.GiangVien" Multiplicity="0..1" />
+          <End Role="TaiKhoan" Type="Self.TaiKhoan" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="GiangVien">
+              <PropertyRef Name="MaGiangVien" />
+            </Principal>
+            <Dependent Role="TaiKhoan">
+              <PropertyRef Name="MaGiangVien" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_SuCo_GiangVien">
+          <End Role="GiangVien" Type="Self.GiangVien" Multiplicity="1" />
+          <End Role="BaoCaoSuCo" Type="Self.BaoCaoSuCo" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="GiangVien">
+              <PropertyRef Name="MaGiangVien" />
+            </Principal>
+            <Dependent Role="BaoCaoSuCo">
+              <PropertyRef Name="MaGiangVien" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_SuCo_Phong">
+          <End Role="Phong" Type="Self.Phong" Multiplicity="1" />
+          <End Role="BaoCaoSuCo" Type="Self.BaoCaoSuCo" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Phong">
+              <PropertyRef Name="MaPhong" />
+            </Principal>
+            <Dependent Role="BaoCaoSuCo">
+              <PropertyRef Name="MaPhong" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <EntityContainer Name="QuanLyPhongMayModelStoreContainer">
+          <EntitySet Name="BaoCaoSuCo" EntityType="Self.BaoCaoSuCo" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="DangKiMuon" EntityType="Self.DangKiMuon" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="GiangDay" EntityType="Self.GiangDay" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="GiangVien" EntityType="Self.GiangVien" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="Lop" EntityType="Self.Lop" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="MonHoc" EntityType="Self.MonHoc" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="Phong" EntityType="Self.Phong" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="TaiKhoan" EntityType="Self.TaiKhoan" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="ThongBao" EntityType="Self.ThongBao" Schema="dbo" store:Type="Tables" />
+          <AssociationSet Name="FK__DangKiMuo__MaGia__46E78A0C" Association="Self.FK__DangKiMuo__MaGia__46E78A0C">
+            <End Role="GiangVien" EntitySet="GiangVien" />
+            <End Role="DangKiMuon" EntitySet="DangKiMuon" />
+          </AssociationSet>
+          <AssociationSet Name="FK__DangKiMuo__MaPho__47DBAE45" Association="Self.FK__DangKiMuo__MaPho__47DBAE45">
+            <End Role="Phong" EntitySet="Phong" />
+            <End Role="DangKiMuon" EntitySet="DangKiMuon" />
+          </AssociationSet>
+          <AssociationSet Name="FK__GiangDay__MaGian__4222D4EF" Association="Self.FK__GiangDay__MaGian__4222D4EF">
+            <End Role="GiangVien" EntitySet="GiangVien" />
+            <End Role="GiangDay" EntitySet="GiangDay" />
+          </AssociationSet>
+          <AssociationSet Name="FK__GiangDay__MaLop__4316F928" Association="Self.FK__GiangDay__MaLop__4316F928">
+            <End Role="Lop" EntitySet="Lop" />
+            <End Role="GiangDay" EntitySet="GiangDay" />
+          </AssociationSet>
+          <AssociationSet Name="FK__GiangDay__MaMonH__440B1D61" Association="Self.FK__GiangDay__MaMonH__440B1D61">
+            <End Role="MonHoc" EntitySet="MonHoc" />
+            <End Role="GiangDay" EntitySet="GiangDay" />
+          </AssociationSet>
+          <AssociationSet Name="FK__TaiKhoan__MaGian__3B75D760" Association="Self.FK__TaiKhoan__MaGian__3B75D760">
+            <End Role="GiangVien" EntitySet="GiangVien" />
+            <End Role="TaiKhoan" EntitySet="TaiKhoan" />
+          </AssociationSet>
+          <AssociationSet Name="FK_SuCo_GiangVien" Association="Self.FK_SuCo_GiangVien">
+            <End Role="GiangVien" EntitySet="GiangVien" />
+            <End Role="BaoCaoSuCo" EntitySet="BaoCaoSuCo" />
+          </AssociationSet>
+          <AssociationSet Name="FK_SuCo_Phong" Association="Self.FK_SuCo_Phong">
+            <End Role="Phong" EntitySet="Phong" />
+            <End Role="BaoCaoSuCo" EntitySet="BaoCaoSuCo" />
+          </AssociationSet>
+        </EntityContainer>
+      </Schema></edmx:StorageModels>
+    <!-- CSDL content -->
+    <edmx:ConceptualModels>
+      <Schema Namespace="QuanLyPhongMayModel" Alias="Self" annotation:UseStrongSpatialTypes="false" xmlns:annotation="http://schemas.microsoft.com/ado/2009/02/edm/annotation" xmlns:customannotation="http://schemas.microsoft.com/ado/2013/11/edm/customannotation" xmlns="http://schemas.microsoft.com/ado/2009/11/edm">
+        <EntityType Name="GiangDay">
+          <Key>
+            <PropertyRef Name="MaGiangVien" />
+            <PropertyRef Name="MaLop" />
+            <PropertyRef Name="MaMonHoc" />
+          </Key>
+          <Property Name="MaGiangVien" Type="String" MaxLength="10" FixedLength="false" Unicode="false" Nullable="false" />
+          <Property Name="MaLop" Type="String" MaxLength="10" FixedLength="false" Unicode="false" Nullable="false" />
+          <Property Name="MaMonHoc" Type="String" MaxLength="10" FixedLength="false" Unicode="false" Nullable="false" />
+          <Property Name="NamHoc" Type="String" MaxLength="15" FixedLength="false" Unicode="false" />
+          <Property Name="HocKy" Type="Int32" />
+          <NavigationProperty Name="GiangVien" Relationship="Self.FK__GiangDay__MaGian__1B0907CE" FromRole="GiangDay" ToRole="GiangVien" />
+          <NavigationProperty Name="Lop" Relationship="Self.FK__GiangDay__MaLop__1BFD2C07" FromRole="GiangDay" ToRole="Lop" />
+          <NavigationProperty Name="MonHoc" Relationship="Self.FK__GiangDay__MaMonH__1CF15040" FromRole="GiangDay" ToRole="MonHoc" />
+        </EntityType>
+        <EntityType Name="GiangVien">
+          <Key>
+            <PropertyRef Name="MaGiangVien" />
+          </Key>
+          <Property Name="MaGiangVien" Type="String" MaxLength="10" FixedLength="false" Unicode="false" Nullable="false" />
+          <Property Name="HoTen" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
+          <Property Name="SDT" Type="String" MaxLength="15" FixedLength="false" Unicode="false" />
+          <Property Name="GioiTinh" Type="String" MaxLength="10" FixedLength="false" Unicode="true" />
+          <Property Name="Email" Type="String" MaxLength="50" FixedLength="false" Unicode="false" />
+          <NavigationProperty Name="GiangDays" Relationship="Self.FK__GiangDay__MaGian__1B0907CE" FromRole="GiangVien" ToRole="GiangDay" />
+          <NavigationProperty Name="TaiKhoans" Relationship="Self.FK__TaiKhoan__MaGian__145C0A3F" FromRole="GiangVien" ToRole="TaiKhoan" />
+          <NavigationProperty Name="DangKiMuons" Relationship="QuanLyPhongMayModel.FK__DangKiMuo__MaGia__1FCDBCEB" FromRole="GiangVien" ToRole="DangKiMuon" />
+          <NavigationProperty Name="BaoCaoSuCoes" Relationship="QuanLyPhongMayModel.FK_SuCo_GiangVien" FromRole="GiangVien" ToRole="BaoCaoSuCo" />
+        </EntityType>
+        <EntityType Name="Lop">
+          <Key>
+            <PropertyRef Name="MaLop" />
+          </Key>
+          <Property Name="MaLop" Type="String" MaxLength="10" FixedLength="false" Unicode="false" Nullable="false" />
+          <Property Name="TenLop" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
+          <NavigationProperty Name="GiangDays" Relationship="Self.FK__GiangDay__MaLop__1BFD2C07" FromRole="Lop" ToRole="GiangDay" />
+        </EntityType>
+        <EntityType Name="MonHoc">
+          <Key>
+            <PropertyRef Name="MaMonHoc" />
+          </Key>
+          <Property Name="MaMonHoc" Type="String" MaxLength="10" FixedLength="false" Unicode="false" Nullable="false" />
+          <Property Name="TenMonHoc" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
+          <Property Name="SoTC" Type="Int32" />
+          <NavigationProperty Name="GiangDays" Relationship="Self.FK__GiangDay__MaMonH__1CF15040" FromRole="MonHoc" ToRole="GiangDay" />
+        </EntityType>
+        <EntityType Name="Phong">
+          <Key>
+            <PropertyRef Name="MaPhong" />
+          </Key>
+          <Property Name="MaPhong" Type="String" MaxLength="10" FixedLength="false" Unicode="false" Nullable="false" />
+          <Property Name="TenPhong" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
+          <Property Name="TinhTrang" Type="String" MaxLength="20" FixedLength="false" Unicode="true" />
+          <Property Name="SoMay" Type="Int32" />
+          <NavigationProperty Name="DangKiMuons" Relationship="QuanLyPhongMayModel.FK__DangKiMuo__MaPho__20C1E124" FromRole="Phong" ToRole="DangKiMuon" />
+          <NavigationProperty Name="BaoCaoSuCoes" Relationship="QuanLyPhongMayModel.FK_SuCo_Phong" FromRole="Phong" ToRole="BaoCaoSuCo" />
+        </EntityType>
+        <EntityType Name="TaiKhoan">
+          <Key>
+            <PropertyRef Name="TenDangNhap" />
+          </Key>
+          <Property Name="TenDangNhap" Type="String" MaxLength="20" FixedLength="false" Unicode="false" Nullable="false" />
+          <Property Name="MaGiangVien" Type="String" MaxLength="10" FixedLength="false" Unicode="false" />
+          <Property Name="MatKhau" Type="String" MaxLength="50" FixedLength="false" Unicode="false" />
+          <Property Name="QuyenTruyCap" Type="Int32" />
+          <NavigationProperty Name="GiangVien" Relationship="Self.FK__TaiKhoan__MaGian__145C0A3F" FromRole="TaiKhoan" ToRole="GiangVien" />
+        </EntityType>
+        <Association Name="FK__GiangDay__MaGian__1B0907CE">
+          <End Role="GiangVien" Type="Self.GiangVien" Multiplicity="1" />
+          <End Role="GiangDay" Type="Self.GiangDay" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="GiangVien">
+              <PropertyRef Name="MaGiangVien" />
+            </Principal>
+            <Dependent Role="GiangDay">
+              <PropertyRef Name="MaGiangVien" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK__GiangDay__MaLop__1BFD2C07">
+          <End Role="Lop" Type="Self.Lop" Multiplicity="1" />
+          <End Role="GiangDay" Type="Self.GiangDay" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Lop">
+              <PropertyRef Name="MaLop" />
+            </Principal>
+            <Dependent Role="GiangDay">
+              <PropertyRef Name="MaLop" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK__GiangDay__MaMonH__1CF15040">
+          <End Role="MonHoc" Type="Self.MonHoc" Multiplicity="1" />
+          <End Role="GiangDay" Type="Self.GiangDay" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="MonHoc">
+              <PropertyRef Name="MaMonHoc" />
+            </Principal>
+            <Dependent Role="GiangDay">
+              <PropertyRef Name="MaMonHoc" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK__TaiKhoan__MaGian__145C0A3F">
+          <End Role="GiangVien" Type="Self.GiangVien" Multiplicity="0..1" />
+          <End Role="TaiKhoan" Type="Self.TaiKhoan" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="GiangVien">
+              <PropertyRef Name="MaGiangVien" />
+            </Principal>
+            <Dependent Role="TaiKhoan">
+              <PropertyRef Name="MaGiangVien" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <EntityContainer Name="QuanLyPhongMayEntities" annotation:LazyLoadingEnabled="true">
+          <EntitySet Name="GiangDays" EntityType="Self.GiangDay" />
+          <EntitySet Name="GiangViens" EntityType="Self.GiangVien" />
+          <EntitySet Name="Lops" EntityType="Self.Lop" />
+          <EntitySet Name="MonHocs" EntityType="Self.MonHoc" />
+          <EntitySet Name="Phongs" EntityType="Self.Phong" />
+          <EntitySet Name="TaiKhoans" EntityType="Self.TaiKhoan" />
+          <AssociationSet Name="FK__GiangDay__MaGian__1B0907CE" Association="Self.FK__GiangDay__MaGian__1B0907CE">
+            <End Role="GiangVien" EntitySet="GiangViens" />
+            <End Role="GiangDay" EntitySet="GiangDays" />
+          </AssociationSet>
+          <AssociationSet Name="FK__GiangDay__MaLop__1BFD2C07" Association="Self.FK__GiangDay__MaLop__1BFD2C07">
+            <End Role="Lop" EntitySet="Lops" />
+            <End Role="GiangDay" EntitySet="GiangDays" />
+          </AssociationSet>
+          <AssociationSet Name="FK__GiangDay__MaMonH__1CF15040" Association="Self.FK__GiangDay__MaMonH__1CF15040">
+            <End Role="MonHoc" EntitySet="MonHocs" />
+            <End Role="GiangDay" EntitySet="GiangDays" />
+          </AssociationSet>
+          <AssociationSet Name="FK__TaiKhoan__MaGian__145C0A3F" Association="Self.FK__TaiKhoan__MaGian__145C0A3F">
+            <End Role="GiangVien" EntitySet="GiangViens" />
+            <End Role="TaiKhoan" EntitySet="TaiKhoans" />
+          </AssociationSet>
+          <EntitySet Name="DangKiMuons" EntityType="QuanLyPhongMayModel.DangKiMuon" />
+          <AssociationSet Name="FK__DangKiMuo__MaGia__1FCDBCEB" Association="QuanLyPhongMayModel.FK__DangKiMuo__MaGia__1FCDBCEB">
+            <End Role="GiangVien" EntitySet="GiangViens" />
+            <End Role="DangKiMuon" EntitySet="DangKiMuons" />
+          </AssociationSet>
+          <AssociationSet Name="FK__DangKiMuo__MaPho__20C1E124" Association="QuanLyPhongMayModel.FK__DangKiMuo__MaPho__20C1E124">
+            <End Role="Phong" EntitySet="Phongs" />
+            <End Role="DangKiMuon" EntitySet="DangKiMuons" />
+          </AssociationSet>
+          <EntitySet Name="BaoCaoSuCoes" EntityType="QuanLyPhongMayModel.BaoCaoSuCo" />
+          <AssociationSet Name="FK_SuCo_GiangVien" Association="QuanLyPhongMayModel.FK_SuCo_GiangVien">
+            <End Role="GiangVien" EntitySet="GiangViens" />
+            <End Role="BaoCaoSuCo" EntitySet="BaoCaoSuCoes" />
+          </AssociationSet>
+          <AssociationSet Name="FK_SuCo_Phong" Association="QuanLyPhongMayModel.FK_SuCo_Phong">
+            <End Role="Phong" EntitySet="Phongs" />
+            <End Role="BaoCaoSuCo" EntitySet="BaoCaoSuCoes" />
+          </AssociationSet>
+          <EntitySet Name="ThongBaos" EntityType="QuanLyPhongMayModel.ThongBao" />
+          </EntityContainer>
+        <EntityType Name="DangKiMuon">
+          <Key>
+            <PropertyRef Name="MaMuon" />
+          </Key>
+          <Property Name="MaGiangVien" Type="String" MaxLength="10" FixedLength="false" Unicode="false" />
+          <Property Name="MaPhong" Type="String" MaxLength="10" FixedLength="false" Unicode="false" />
+          <Property Name="MaMuon" Type="String" Nullable="false" MaxLength="50" FixedLength="false" Unicode="false" />
+          <Property Name="NgayMuon" Type="DateTime" Precision="3" />
+          <Property Name="TietHoc" Type="String" MaxLength="20" FixedLength="false" Unicode="true" />
+          <Property Name="TrangThai" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
+          <Property Name="MucDich" Type="String" MaxLength="300" FixedLength="false" Unicode="true" />
+          <NavigationProperty Name="GiangVien" Relationship="QuanLyPhongMayModel.FK__DangKiMuo__MaGia__1FCDBCEB" FromRole="DangKiMuon" ToRole="GiangVien" />
+          <NavigationProperty Name="Phong" Relationship="QuanLyPhongMayModel.FK__DangKiMuo__MaPho__20C1E124" FromRole="DangKiMuon" ToRole="Phong" />
+          <Property Name="MaMonHoc" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
+        </EntityType>
+        <Association Name="FK__DangKiMuo__MaGia__1FCDBCEB">
+          <End Type="QuanLyPhongMayModel.GiangVien" Role="GiangVien" Multiplicity="0..1" />
+          <End Type="QuanLyPhongMayModel.DangKiMuon" Role="DangKiMuon" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="GiangVien">
+              <PropertyRef Name="MaGiangVien" />
+            </Principal>
+            <Dependent Role="DangKiMuon">
+              <PropertyRef Name="MaGiangVien" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK__DangKiMuo__MaPho__20C1E124">
+          <End Type="QuanLyPhongMayModel.Phong" Role="Phong" Multiplicity="0..1" />
+          <End Type="QuanLyPhongMayModel.DangKiMuon" Role="DangKiMuon" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Phong">
+              <PropertyRef Name="MaPhong" />
+            </Principal>
+            <Dependent Role="DangKiMuon">
+              <PropertyRef Name="MaPhong" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <EntityType Name="BaoCaoSuCo">
+          <Key>
+            <PropertyRef Name="MaSuCo" />
+          </Key>
+          <Property Name="MaSuCo" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="MaPhong" Type="String" Nullable="false" MaxLength="10" FixedLength="false" Unicode="false" />
+          <Property Name="MaGiangVien" Type="String" Nullable="false" MaxLength="10" FixedLength="false" Unicode="false" />
+          <Property Name="LoaiSuCo" Type="String" MaxLength="100" FixedLength="false" Unicode="true" />
+          <Property Name="MoTaChiTiet" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
+          <Property Name="MucDo" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
+          <Property Name="NgayBao" Type="DateTime" Precision="3" />
+          <Property Name="TrangThai" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
+          <NavigationProperty Name="GiangVien" Relationship="QuanLyPhongMayModel.FK_SuCo_GiangVien" FromRole="BaoCaoSuCo" ToRole="GiangVien" />
+          <NavigationProperty Name="Phong" Relationship="QuanLyPhongMayModel.FK_SuCo_Phong" FromRole="BaoCaoSuCo" ToRole="Phong" />
+          <Property Name="GhiChuAdmin" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
+        </EntityType>
+        <Association Name="FK_SuCo_GiangVien">
+          <End Type="QuanLyPhongMayModel.GiangVien" Role="GiangVien" Multiplicity="1" />
+          <End Type="QuanLyPhongMayModel.BaoCaoSuCo" Role="BaoCaoSuCo" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="GiangVien">
+              <PropertyRef Name="MaGiangVien" />
+            </Principal>
+            <Dependent Role="BaoCaoSuCo">
+              <PropertyRef Name="MaGiangVien" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_SuCo_Phong">
+          <End Type="QuanLyPhongMayModel.Phong" Role="Phong" Multiplicity="1" />
+          <End Type="QuanLyPhongMayModel.BaoCaoSuCo" Role="BaoCaoSuCo" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Phong">
+              <PropertyRef Name="MaPhong" />
+            </Principal>
+            <Dependent Role="BaoCaoSuCo">
+              <PropertyRef Name="MaPhong" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <EntityType Name="ThongBao">
+          <Key>
+            <PropertyRef Name="MaTB" />
+          </Key>
+          <Property Name="MaTB" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="MaGiangVien" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
+          <Property Name="NoiDung" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
+          <Property Name="NgayTao" Type="DateTime" Precision="3" />
+          <Property Name="DaXem" Type="Boolean" />
+          <Property Name="LoaiThongBao" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
+          <Property Name="LinkLienKet" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+        </EntityType>
+        </Schema>
+    </edmx:ConceptualModels>
+    <!-- C-S mapping content -->
+    <edmx:Mappings>
+      <Mapping Space="C-S" xmlns="http://schemas.microsoft.com/ado/2009/11/mapping/cs">
+        <EntityContainerMapping StorageEntityContainer="QuanLyPhongMayModelStoreContainer" CdmEntityContainer="QuanLyPhongMayEntities">
+          <EntitySetMapping Name="GiangDays">
+            <EntityTypeMapping TypeName="QuanLyPhongMayModel.GiangDay">
+              <MappingFragment StoreEntitySet="GiangDay">
+                <ScalarProperty Name="MaGiangVien" ColumnName="MaGiangVien" />
+                <ScalarProperty Name="MaLop" ColumnName="MaLop" />
+                <ScalarProperty Name="MaMonHoc" ColumnName="MaMonHoc" />
+                <ScalarProperty Name="NamHoc" ColumnName="NamHoc" />
+                <ScalarProperty Name="HocKy" ColumnName="HocKy" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="GiangViens">
+            <EntityTypeMapping TypeName="QuanLyPhongMayModel.GiangVien">
+              <MappingFragment StoreEntitySet="GiangVien">
+                <ScalarProperty Name="MaGiangVien" ColumnName="MaGiangVien" />
+                <ScalarProperty Name="HoTen" ColumnName="HoTen" />
+                <ScalarProperty Name="SDT" ColumnName="SDT" />
+                <ScalarProperty Name="GioiTinh" ColumnName="GioiTinh" />
+                <ScalarProperty Name="Email" ColumnName="Email" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="Lops">
+            <EntityTypeMapping TypeName="QuanLyPhongMayModel.Lop">
+              <MappingFragment StoreEntitySet="Lop">
+                <ScalarProperty Name="MaLop" ColumnName="MaLop" />
+                <ScalarProperty Name="TenLop" ColumnName="TenLop" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="MonHocs">
+            <EntityTypeMapping TypeName="QuanLyPhongMayModel.MonHoc">
+              <MappingFragment StoreEntitySet="MonHoc">
+                <ScalarProperty Name="MaMonHoc" ColumnName="MaMonHoc" />
+                <ScalarProperty Name="TenMonHoc" ColumnName="TenMonHoc" />
+                <ScalarProperty Name="SoTC" ColumnName="SoTC" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="Phongs">
+            <EntityTypeMapping TypeName="QuanLyPhongMayModel.Phong">
+              <MappingFragment StoreEntitySet="Phong">
+                <ScalarProperty Name="MaPhong" ColumnName="MaPhong" />
+                <ScalarProperty Name="TenPhong" ColumnName="TenPhong" />
+                <ScalarProperty Name="TinhTrang" ColumnName="TinhTrang" />
+                <ScalarProperty Name="SoMay" ColumnName="SoMay" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="TaiKhoans">
+            <EntityTypeMapping TypeName="QuanLyPhongMayModel.TaiKhoan">
+              <MappingFragment StoreEntitySet="TaiKhoan">
+                <ScalarProperty Name="TenDangNhap" ColumnName="TenDangNhap" />
+                <ScalarProperty Name="MaGiangVien" ColumnName="MaGiangVien" />
+                <ScalarProperty Name="MatKhau" ColumnName="MatKhau" />
+                <ScalarProperty Name="QuyenTruyCap" ColumnName="QuyenTruyCap" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="DangKiMuons">
+            <EntityTypeMapping TypeName="QuanLyPhongMayModel.DangKiMuon">
+              <MappingFragment StoreEntitySet="DangKiMuon">
+                <ScalarProperty Name="MaMonHoc" ColumnName="MaMonHoc" />
+                <ScalarProperty Name="MucDich" ColumnName="MucDich" />
+                <ScalarProperty Name="TrangThai" ColumnName="TrangThai" />
+                <ScalarProperty Name="TietHoc" ColumnName="TietHoc" />
+                <ScalarProperty Name="NgayMuon" ColumnName="NgayMuon" />
+                <ScalarProperty Name="MaMuon" ColumnName="MaMuon" />
+                <ScalarProperty Name="MaPhong" ColumnName="MaPhong" />
+                <ScalarProperty Name="MaGiangVien" ColumnName="MaGiangVien" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="BaoCaoSuCoes">
+            <EntityTypeMapping TypeName="QuanLyPhongMayModel.BaoCaoSuCo">
+              <MappingFragment StoreEntitySet="BaoCaoSuCo">
+                <ScalarProperty Name="GhiChuAdmin" ColumnName="GhiChuAdmin" />
+                <ScalarProperty Name="TrangThai" ColumnName="TrangThai" />
+                <ScalarProperty Name="NgayBao" ColumnName="NgayBao" />
+                <ScalarProperty Name="MucDo" ColumnName="MucDo" />
+                <ScalarProperty Name="MoTaChiTiet" ColumnName="MoTaChiTiet" />
+                <ScalarProperty Name="LoaiSuCo" ColumnName="LoaiSuCo" />
+                <ScalarProperty Name="MaGiangVien" ColumnName="MaGiangVien" />
+                <ScalarProperty Name="MaPhong" ColumnName="MaPhong" />
+                <ScalarProperty Name="MaSuCo" ColumnName="MaSuCo" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="ThongBaos">
+            <EntityTypeMapping TypeName="QuanLyPhongMayModel.ThongBao">
+              <MappingFragment StoreEntitySet="ThongBao">
+                <ScalarProperty Name="LinkLienKet" ColumnName="LinkLienKet" />
+                <ScalarProperty Name="LoaiThongBao" ColumnName="LoaiThongBao" />
+                <ScalarProperty Name="DaXem" ColumnName="DaXem" />
+                <ScalarProperty Name="NgayTao" ColumnName="NgayTao" />
+                <ScalarProperty Name="NoiDung" ColumnName="NoiDung" />
+                <ScalarProperty Name="MaGiangVien" ColumnName="MaGiangVien" />
+                <ScalarProperty Name="MaTB" ColumnName="MaTB" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+        </EntityContainerMapping>
+      </Mapping>
+    </edmx:Mappings>
+  </edmx:Runtime>
+  <!-- EF Designer content (DO NOT EDIT MANUALLY BELOW HERE) -->
+  <Designer xmlns="http://schemas.microsoft.com/ado/2009/11/edmx">
+    <Connection>
+      <DesignerInfoPropertySet>
+        <DesignerProperty Name="MetadataArtifactProcessing" Value="EmbedInOutputAssembly" />
+      </DesignerInfoPropertySet>
+    </Connection>
+    <Options>
+      <DesignerInfoPropertySet>
+        <DesignerProperty Name="ValidateOnBuild" Value="true" />
+        <DesignerProperty Name="EnablePluralization" Value="true" />
+        <DesignerProperty Name="IncludeForeignKeysInModel" Value="true" />
+        <DesignerProperty Name="UseLegacyProvider" Value="false" />
+        <DesignerProperty Name="CodeGenerationStrategy" Value="None" />
+      </DesignerInfoPropertySet>
+    </Options>
+    <!-- Diagram content (shape and connector positions) -->
+    <Diagrams></Diagrams>
+  </Designer>
+</edmx:Edmx>

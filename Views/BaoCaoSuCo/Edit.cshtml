@@ -1,0 +1,184 @@
+﻿@model QuanLyPhongMay.Models.BaoCaoSuCo
+
+@{
+    ViewBag.Title = "Cập nhật sự cố SC" + Model.MaSuCo.ToString("D3");
+    Layout = "~/Views/Shared/_LayoutAdmin.cshtml";
+    var quyen = Session["QuyenTruyCap"]?.ToString();
+
+    // Kiểm tra trạng thái để khóa quyền sửa của Giảng viên
+    bool choPhepGVSua = (quyen != "1" && Model.TrangThai == "Chờ xử lý");
+}
+
+<div class="container-fluid mt-4">
+    <div class="mb-4">
+        <h2 class="fw-bold text-primary mb-1 text-uppercase">
+            <i class="fas fa-edit me-2"></i>@(quyen == "1" ? "Cập nhật trạng thái xử lý" : "Chỉnh sửa nội dung báo cáo")
+        </h2>
+        <p class="text-muted small">Phiếu: <strong>SC@(Model.MaSuCo.ToString("D3"))</strong> | Ngày báo: @Model.NgayBao.Value.ToString("dd/MM/yyyy")</p>
+    </div>
+
+    @* Thông báo cho Giảng viên nếu phiếu đã được tiếp nhận *@
+    @if (quyen != "1" && Model.TrangThai != "Chờ xử lý")
+    {
+        <div class="alert alert-warning border-0 shadow-sm mb-4">
+            <i class="fas fa-lock me-2"></i> Phiếu đang ở trạng thái <strong>@Model.TrangThai</strong>. Nội dung đã được khóa để Admin xử lý.
+        </div>
+    }
+
+    <div class="custom-panel-header shadow-sm">
+        <div class="px-4 py-3">
+            <h6 class="text-white fw-bold mb-0 text-uppercase">
+                <i class="fas fa-tools me-2"></i>Thông tin phiếu ghi nhận
+            </h6>
+        </div>
+    </div>
+
+    <div class="card shadow-sm border-0 mb-4" style="border-top-left-radius: 0; border-top-right-radius: 0;">
+        <div class="card-body p-4">
+            @using (Html.BeginForm())
+            {
+                @Html.AntiForgeryToken()
+
+                @* BẮT BUỘC: Giữ lại các ID để không bị lỗi null khi lưu *@
+                @Html.HiddenFor(model => model.MaSuCo)
+                @Html.HiddenFor(model => model.MaGiangVien)
+                @Html.HiddenFor(model => model.NgayBao)
+
+                <div class="row g-4">
+                    <!-- PHÒNG MÁY -->
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold small text-muted text-uppercase">Phòng máy</label>
+                        @if (choPhepGVSua)
+                        {
+                            @Html.DropDownListFor(model => model.MaPhong, (IEnumerable<SelectListItem>)ViewBag.MaPhong, new { @class = "form-select shadow-sm" })
+                        }
+                        else
+                        {
+                            <input type="text" class="form-control bg-light" value="@Model.Phong.TenPhong" readonly />
+                            @Html.HiddenFor(model => model.MaPhong)
+                        }
+                    </div>
+
+                    <!-- LOẠI SỰ CỐ -->
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold small text-muted text-uppercase">Loại sự cố</label>
+                        @if (choPhepGVSua)
+                        {
+                            @Html.DropDownListFor(model => model.LoaiSuCo, (SelectList)ViewBag.LoaiSuCoList, new { @class = "form-select shadow-sm" })
+                        }
+                        else
+                        {
+                            <input type="text" class="form-control bg-light" value="@Model.LoaiSuCo" readonly />
+                            @Html.HiddenFor(model => model.LoaiSuCo)
+                        }
+                    </div>
+
+                    <!-- MỨC ĐỘ (Radio Button) -->
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold small text-muted text-uppercase d-block mb-2">Mức độ ảnh hưởng</label>
+                        <div class="d-flex gap-4 p-2 border rounded bg-white">
+                            @if (choPhepGVSua)
+                            {
+                                <div class="form-check">
+                                    @Html.RadioButtonFor(model => model.MucDo, "Bình thường", new { @class = "form-check-input", id = "m1" })
+                                    <label class="form-check-label text-success fw-bold" for="m1">Bình thường</label>
+                                </div>
+                                <div class="form-check">
+                                    @Html.RadioButtonFor(model => model.MucDo, "Nghiêm trọng", new { @class = "form-check-input", id = "m2" })
+                                    <label class="form-check-label text-danger fw-bold" for="m2">Nghiêm trọng</label>
+                                </div>
+                            }
+                            else
+                            {
+                                <span class="fw-bold @(Model.MucDo == "Nghiêm trọng" ? "text-danger" : "text-success")">
+                                    <i class="fas fa-shield-alt me-1"></i> @Model.MucDo
+                                </span>
+                                @Html.HiddenFor(model => model.MucDo)
+                            }
+                        </div>
+                    </div>
+
+                    <!-- TRẠNG THÁI (Chỉ Admin mới nhấn được) -->
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold small text-primary text-uppercase">Trạng thái xử lý (Admin)</label>
+                        @if (quyen == "1")
+                        {
+                            @Html.DropDownListFor(model => model.TrangThai, (SelectList)ViewBag.TrangThaiList, new { @class = "form-select shadow-sm border-primary fw-bold text-primary" })
+                        }
+                        else
+                        {
+                            <div class="p-2 border rounded bg-light-blue fw-bold text-primary">
+                                <i class="fas fa-history me-1"></i> @Model.TrangThai
+                            </div>
+                            @Html.HiddenFor(model => model.TrangThai)
+                        }
+                    </div>
+
+                    <!-- GHI CHÚ PHẢN HỒI (Admin thông báo thời gian sửa) -->
+                    <div class="col-md-12">
+                        <label class="form-label fw-bold small text-primary text-uppercase">
+                            <i class="fas fa-comment-dots me-1"></i>Phản hồi của Kỹ thuật viên (Admin)
+                        </label>
+                        @if (quyen == "1")
+                        {
+                            @Html.TextAreaFor(model => model.GhiChuAdmin, new { @class = "form-control shadow-sm border-primary", rows = "3", placeholder = "Ví dụ: Đang sửa, dự kiến xong trong 15 phút nữa..." })
+                        }
+                        else
+                        {
+                            <div class="p-3 border rounded bg-light" style="min-height: 80px;">
+                                @(string.IsNullOrEmpty(Model.GhiChuAdmin) ? "Chưa có phản hồi từ Admin." : Model.GhiChuAdmin)
+                            </div>
+                            @Html.HiddenFor(model => model.GhiChuAdmin)
+                        }
+                    </div>
+
+                    <!-- MÔ TẢ CHI TIẾT -->
+                    <div class="col-md-12">
+                        <label class="form-label fw-bold small text-muted text-uppercase">Nội dung chi tiết lỗi</label>
+                        @if (choPhepGVSua)
+                        {
+                            @Html.TextAreaFor(model => model.MoTaChiTiet, new { @class = "form-control shadow-sm", rows = "4" })
+                        }
+                        else
+                        {
+                            <div class="p-3 border rounded bg-light fst-italic">"@Model.MoTaChiTiet"</div>
+                            @Html.HiddenFor(model => model.MoTaChiTiet)
+                        }
+                    </div>
+
+                    <!-- NÚT BẤM -->
+                    <div class="col-md-12 pt-4 border-top d-flex justify-content-end gap-2">
+                        <a href="@Url.Action("Index")" class="btn btn-light border px-4 fw-bold">HỦY BỎ</a>
+                        @if (quyen == "1" || choPhepGVSua)
+                        {
+                            <button type="submit" class="btn btn-primary px-5 fw-bold shadow-sm">
+                                <i class="fas fa-save me-2"></i> LƯU THÔNG TIN
+                            </button>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<style>
+    .custom-panel-header {
+        background-color: #007bff;
+        border-radius: 8px 8px 0 0;
+    }
+
+    .bg-light {
+        background-color: #f8f9fa !important;
+        border: 1px solid #dee2e6;
+    }
+
+    .bg-light-blue {
+        background-color: #ebf8ff;
+        border: 1px solid #bee3f8;
+    }
+
+    .border-primary {
+        border: 2px solid #007bff !important;
+    }
+</style>

@@ -1,0 +1,137 @@
+﻿@model IEnumerable<QuanLyPhongMay.ViewModels.ThongKeSuDungViewModel>
+@{
+    ViewBag.Title = "Báo cáo hiệu suất phòng máy";
+    Layout = "~/Views/Shared/_LayoutAdmin.cshtml";
+}
+
+<div class="container-fluid mt-4">
+    <h2 class="text-center fw-bold text-primary mb-4"><i class="fas fa-chart-pie me-2"></i>THỐNG KÊ SỬ DỤNG PHÒNG MÁY</h2>
+
+    <!-- Form Lọc thời gian -->
+    <div class="card shadow-sm mb-4 border-0 bg-light">
+        <div class="card-body">
+            <form action="@Url.Action("BaoCaoHieuSuat")" method="get" class="row g-3 align-items-end justify-content-center">
+                <div class="col-md-3">
+                    <label class="form-label fw-bold">Từ ngày:</label>
+                    <input type="date" name="tuNgay" value="@ViewBag.TuNgay" class="form-control shadow-sm">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label fw-bold">Đến ngày:</label>
+                    <input type="date" name="denNgay" value="@ViewBag.DenNgay" class="form-control shadow-sm">
+                </div>
+                <!-- Tối ưu vùng nút bấm: col-md-4 và d-flex -->
+                <div class="col-md-4 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary shadow-sm flex-fill">
+                        <i class="fas fa-sync-alt me-2"></i>Tải dữ liệu
+                    </button>
+                    <button type="button" onclick="XuatExcelNgay()" class="btn btn-success shadow-sm flex-fill">
+                        <i class="fas fa-file-excel me-2"></i>Xuất báo cáo
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Vùng Biểu đồ trực quan -->
+    <div class="row mb-5">
+        <div class="col-lg-7 mb-3">
+            <div class="card shadow border-0 h-100">
+                <div class="card-header bg-primary text-white fw-bold">Tần suất sử dụng (Số buổi mượn)</div>
+                <div class="card-body"><canvas id="barChart"></canvas></div>
+            </div>
+        </div>
+        <div class="col-lg-5 mb-3">
+            <div class="card shadow border-0 h-100">
+                <div class="card-header bg-success text-white fw-bold">Tỷ lệ lấp đầy phòng (%)</div>
+                <div class="card-body"><canvas id="pieChart"></canvas></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Vùng Bảng số liệu chi tiết -->
+    <div class="card shadow border-0">
+        <div class="card-header bg-primary text-white fw-bold">CHI TIẾT CHỈ SỐ THEO PHÒNG</div>
+        <div class="table-responsive">
+            <table class="table table-bordered table-hover mb-0 text-center">
+                <thead class="table-secondary">
+                    <tr>
+                        <th>Tên phòng máy</th>
+                        <th>Tần suất (Số buổi)</th>
+                        <th>Tỷ lệ lấp đầy</th>
+                        <th>Số tiết còn trống</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td class="fw-bold text-start">@item.TenPhong</td>
+                            <td><span class="badge bg-primary px-3">@item.SoBuoiSuDung buổi</span></td>
+                            <td style="min-width: 150px;">
+                                <div class="progress" style="height: 22px;">
+                                    <div class="progress-bar bg-info text-dark fw-bold" role="progressbar"
+                                         style="width: @item.TyLeLapDay%; font-size: 0.85rem;"
+                                         aria-valuenow="@item.TyLeLapDay" aria-valuemin="0" aria-valuemax="100">
+                                        @item.TyLeLapDay%
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="text-muted fw-bold">@item.SoTietTrong tiết</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    // Khởi tạo dữ liệu
+    const dataFromServer = @Html.Raw(ViewBag.DataJson);
+    const labels = dataFromServer.map(i => i.TenPhong);
+
+    // Hàm xuất Excel (Dùng window.location để không làm reload trang form)
+    function XuatExcelNgay() {
+        var start = $('input[name="tuNgay"]').val();
+        var end = $('input[name="denNgay"]').val();
+        var url = '@Url.Action("ExportExcel", "PhieuDangKy")' + '?tuNgay=' + start + '&denNgay=' + end;
+        window.location.href = url;
+    }
+
+    // Biểu đồ Cột (Tần suất)
+    new Chart(document.getElementById('barChart'), {
+        type: 'bar',
+        data: {
+            labels: labels,
+            datasets: [{
+                label: 'Số buổi sử dụng',
+                data: dataFromServer.map(i => i.SoBuoiSuDung),
+                backgroundColor: '#3b82f6',
+                borderRadius: 5
+            }]
+        },
+        options: {
+            responsive: true,
+            scales: { y: { beginAtZero: true } }
+        }
+    });
+
+    // Biểu đồ Tròn (Tỷ lệ)
+    new Chart(document.getElementById('pieChart'), {
+        type: 'doughnut',
+        data: {
+            labels: labels,
+            datasets: [{
+                data: dataFromServer.map(i => i.TyLeLapDay),
+                backgroundColor: ['#ef4444', '#10b981', '#f59e0b', '#6366f1', '#8b5cf6', '#ec4899', '#4bc0c0']
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: { position: 'bottom' }
+            }
+        }
+    });
+</script>
